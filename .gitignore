@@ -2,8 +2,10 @@
 data-league-2026-reto-1-anticipa-quien-tomara-un-credito/
 *.csv.zip
 # Intermedios pesados (se regeneran con src/run_all.py)
-work/
+work/*
 *.parquet
+# Excepción: predicciones de validación (OOF) para comparar mejoras sin re-entrenar
+!work/oof_*.parquet
 __pycache__/
 *.pyc
 catboost_info/
