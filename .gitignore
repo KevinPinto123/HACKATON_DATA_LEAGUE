@@ -1,0 +1,11 @@
+# Datos de la competencia (se descargan de Kaggle; no se redistribuyen)
+data-league-2026-reto-1-anticipa-quien-tomara-un-credito/
+*.csv.zip
+# Intermedios pesados (se regeneran con src/run_all.py)
+work/
+*.parquet
+__pycache__/
+*.pyc
+catboost_info/
+bases/bases.txt
+.vscode/
