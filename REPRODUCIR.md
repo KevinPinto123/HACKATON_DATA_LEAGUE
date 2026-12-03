@@ -2,10 +2,10 @@
 
 ## Requisitos
 
-- Python 3.13 (probado con 3.13.7 en Windows 11, 32 hilos).
+- Python 3.11 o superior (probado con 3.13.7 en Windows 11, 32 hilos).
 - `pip install -r requirements.txt`
-- Los 3 CSV de Kaggle (`entrenamiento.csv`, `prueba.csv`, `plantilla_envio.csv`) en
-  `data-league-2026-reto-1-anticipa-quien-tomara-un-credito/`, al lado de `src/`.
+- La data viene en `data/reto1_datos.zip`. Si faltan los CSV, `run_all.py` la extrae sola en
+  `data-league-2026-reto-1-anticipa-quien-tomara-un-credito/`, que queda al lado de `src/`.
 
 ## Un solo comando
 
@@ -15,7 +15,7 @@ python run_all.py          # envío principal  -> subs/final_ens5.csv  (= sub06_
 python run_all.py v2       # envío de cobertura -> subs/final_v2.csv
 ```
 
-Tarda ~15 minutos por variante. Todas las semillas están fijas. Verificado: `final_ens5.csv` sale **idéntico**
+Tarda ~15 minutos por variante (verificado también en un clon limpio del repo). Todas las semillas están fijas. Verificado: `final_ens5.csv` sale **idéntico**
 (diferencia 0.0 en las 68,248 filas) al archivo enviado. Las probabilidades se escriben con 6 decimales.
 
 ## Qué hace cada paso

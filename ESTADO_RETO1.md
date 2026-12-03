@@ -1,5 +1,9 @@
 # Estado del proyecto · Data League 2026, Reto 1 (quién tomará un crédito)
 
+> **Documento histórico.** La versión vigente y completa es [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md). Las cifras de aquí
+> (por ejemplo, el corte del top 10, que el jueves 3 ya estaba en 0.7208) pueden estar desactualizadas.
+
+
 Documento de traspaso para el equipo y su asistente de IA. Estado al **miércoles 2 de diciembre, 11 p.m. (Lima)**.
 **No subirlo a un repositorio público:** describe la estrategia.
 
