@@ -501,3 +501,12 @@ Reproducir sub09 desde `src_m1v4/`:
     python final_catd4.py
     python final_cats.py
     python regla_ingreso.py final_m1v4cc
+
+### 7.11 Red neuronal (final_nn)
+
+- `src_m1v4/nn_final.py` (requiere `pip install torch`): ensamble de redes pequeñas con codificación por tramos de cuantiles, 2 tamaños x 3 semillas.
+- Mezcla en logit: 0.7 árboles (final_m1v4cc) + 0.3 red, y luego la regla de INGRESO.
+- CV agosto: ensamble + regla 0.72965 -> 0.73063, sube en los 3 folds (0.72535/0.73440/0.72929 -> 0.72729/0.73521/0.72944).
+- La variante y el peso se eligieron con esa misma validación, así que la ganancia real puede ser algo menor.
+
+Reproducir desde `src_m1v4/`: `python run_all.py v4`, `python final_catd4.py`, `python final_cats.py`, `python nn_final.py`.
