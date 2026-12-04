@@ -513,4 +513,15 @@ Reproducir sub09 desde `src_m1v4/`:
 - **Regla con otros cambios del perfil** (estado civil, vivienda, educación): casi nunca cambian (0–17 por mes). Sin señal.
 - **Registros sin enlazar con un candidato de ingreso distinto:** 50–66 por mes, con tasa normal (17–28 %).
   El segundo pase de `link_m1.py` ya captura todos los casos reales.
-- **Finales:** sub09 (principal), sub08 (M1 sin regla) y sub06 (receta original).
+
+### 7.12 Red neuronal (final_nn = sub11, Fabiana)
+
+- `src_m1v4/nn_final.py` (requiere `pip install torch`): ensamble de redes pequeñas con codificación por tramos de cuantiles, 2 tamaños x 3 semillas.
+- Mezcla en logit: 0.7 árboles (final_m1v4cc) + 0.3 red, y luego la regla de INGRESO.
+- CV agosto: ensamble + regla 0.72965 -> 0.73063, sube en los 3 folds (0.72535/0.73440/0.72929 -> 0.72729/0.73521/0.72944).
+- La variante y el peso se eligieron con esa misma validación, así que la ganancia real puede ser algo menor.
+
+Reproducir desde `src_m1v4/`: `python run_all.py v4`, `python final_catd4.py`, `python final_cats.py`, `python nn_final.py`.
+- **Público: sub11 0.728819** (sub09: 0.727921). Código en el commit e7f0474; `final_nn.csv` del repo = sub11, idéntico.
+
+**Finales (4 dic):** sub11_nn (principal), sub09_m1v4cc_regla y sub08_m1v4c (M1 sin regla, cobertura).
