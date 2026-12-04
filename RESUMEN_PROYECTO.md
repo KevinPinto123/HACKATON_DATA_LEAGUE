@@ -289,6 +289,83 @@ excluido), mientras que en la prueba el 81 % tiene la etiqueta del mes anterior.
 | Redes neuronales profundas | En datos tabulares de este tamaño los árboles dominan |
 | Usar "sale del panel" como feature | Requiere el corte de octubre (no existe) |
 
+### 7.7 M1 (enlace de clientes) y M2 (10 semillas), 3 dic
+
+#### M1: enlace de clientes (ACEPTADO)
+Causa: si el primer desembolso fue a fin de mes, MONTHS_BETWEEN sale entero y la llave tomaba el dia
+de la foto (30 o 31): partia a un mismo cliente en dos. Correccion en oracle_anchor + segundo pase
+(link_m1.py) que une registros sueltos cuando cambia INGRESO. No usa TARGET ni meses futuros.
+
+Enlace del conjunto de prueba (sep con ago): 80.8% -> 84.0%. Filas con mes duplicado: 16 -> 27.
+
+CV honesta (agosto, folds por cliente); diferencias medidas sobre los mismos registros:
+
+| Modelo | Antes | Ahora | Dif | Por fold |
+|---|---|---|---|---|
+| lgb | 0.72545 | 0.72564 | +0.00020 | -0.0012 / +0.0010 / +0.0007 |
+| lgbx | 0.72556 | 0.72618 | +0.00061 | -0.0005 / +0.0006 / +0.0017 |
+| xgb | 0.72545 | 0.72598 | +0.00053 | -0.0004 / +0.0010 / +0.0009 |
+| cat | 0.72424 | 0.72741 | +0.00317 | +0.0014 / +0.0048 / +0.0029 |
+| lgb v2 extra | 0.72561 | 0.72563 | +0.00002 | -0.0006 / +0.0005 / +0.0001 |
+| **Ensamble** | **0.72629** | **0.72811** | **+0.00183** | **+0.0003 / +0.0030 / +0.0020** |
+
+IC95 bootstrap de la mejora del ensamble: [+0.0011, +0.0028].
+Nota: al cambiar CLIENT_ID cambia el reparto de clientes en los folds de entrenamiento.
+La referencia "lgb v2 extra" se volvio a entrenar con el mismo script en ambas versiones.
+
+#### M2: 10 semillas en vez de 3
+Entrenado con 10 semillas por modelo (final_m1.csv). No se puede medir en CV con este esquema;
+estimado del documento: +0.0001 a +0.0003.
+
+#### M3: Optuna (PENDIENTE)
+Script listo: exp_optuna.py (solo LightGBM: lgb y lgbx). XGBoost no esta incluido.
+
+#### Reproducir
+Desde src_m1/:  python run_all.py   ->  subs/final_m1.csv  (usa work_m1/, no toca work/).
+El CSV entregado se entreno en Linux con 2 hilos; al repetirlo con otros hilos puede variar levemente.
+
+CSV: `subs/final_m1.csv` (10 semillas). Aun sin puntaje publico.
+
+### 7.8 M1 + v4 (4 dic)
+
+Combina la correccion de enlace (M1: fin de mes en oracle_anchor + link_m1.py) con la variante v4 de Lucia
+(features4.py: historia extra; julio.py: etiqueta suave de julio y recencia).
+
+CV honesta (agosto, mismos registros y mismos folds de referencia), ensamble de 5 en logit:
+
+| Version | CV | Folds |
+|---|---|---|
+| sub06 (actual) | 0.72628 | 0.72653 / 0.72618 / 0.72627 |
+| v4 sola | 0.72690 | 0.72704 / 0.72648 / 0.72727 |
+| M1 sola (final_m1) | 0.72811 | 0.72684 / 0.72907 / 0.72844 |
+| **M1 + v4** | **0.72863** | **0.72757 / 0.72911 / 0.72921** |
+
+M1+v4 contra M1: +0.00051, IC95 [+0.0001, +0.0009]; sube en los 3 folds (en el segundo casi nada).
+Contra sub06: +0.0023, IC95 [+0.0016, +0.0034].
+
+Por modelo, v4 sola (antes -> despues): lgb .72545->.72591, lgbx .72556->.72675, xgb .72529->.72597,
+cat .72414->.72483, v2x .72561->.72545.
+Sobre M1: lgb .72564->.72650, lgbx .72618->.72667, xgb .72598->.72703, cat .72741->.72742, v2x .72563->.72605.
+
+Cautela: en M1, casi toda la mejora por modelo viene de CatBoost; en LightGBM solo +0.0002 (coincide con la
+prueba de Lucia con un modelo sustituto). Confirmar con el puntaje publico.
+
+Reproducir: copiar esta carpeta como src_m1v4/ en la raiz y correr  python run_all.py v4  ->  subs/final_m1v4.csv
+(3 semillas, usa work_m1v4/). Entrenado en Linux con 2 hilos; con otros hilos puede variar levemente.
+
+CSV: `subs/final_m1v4.csv`. Sin puntaje publico al escribir esto.
+
+### 7.9 CatBoost adicionales sobre M1+v4 (4 dic)
+
+| Ensamble | CV | Publico |
+|---|---|---|
+| M1+v4 (5 modelos) | 0.72863 | no enviado |
+| + CatBoost prof. 4 (final_m1v4c) | 0.72918 | **0.727028** |
+| + 3 CatBoost: prof. 4, 5 y 6 (final_m1v4cc) | 0.72937 | pendiente |
+
+No sumaron al ensamble (no repetir): LGB 7 hojas, XGB prof. 3, XGB lossguide, LGB ff 0.25, LGB extra-trees 63 hojas.
+Codigo: src_m1v4/ -> run_all.py v4, final_catd4.py, final_cats.py.
+
 ---
 
 ## 8. Qué se aprendió del documento del equipo PUCP (otra competencia)
@@ -408,3 +485,19 @@ python run_all.py v2       # -> subs/final_v2.csv (cobertura)
 | `src/cv.py`, `exp1.py`, `exp2.py`, `predict.py`, `lagadj.py` | **antiguo** | primeros experimentos. `cv.py` y `exp1.py` validan **con fuga** (7.1): **no usar para decidir** |
 | `subs/` | vigente | todos los CSV enviados + `final_ens5.csv` / `final_v2.csv` |
 | `work/oof_*.parquet` | vigente | predicciones de validación de agosto por modelo |
+
+### 7.10 Regla de INGRESO (sub09) y puntajes del 4 dic
+
+- Regla (`src_m1v4/regla_ingreso.py`, idea de Lucía): si `D1_INGRESO` existe y es distinto de 0, `P = 0.90 + 0.09*P`. Usa solo el corte actual y el anterior.
+- Tasa de desembolso de esas filas (mayo-agosto, con etiqueta): junio 94.4 % (125 filas), julio 93.8 % (160), agosto 89.0 % (145); el resto 18-28 %. En prueba: 155 filas.
+- Se definió y midió con los meses etiquetados, no con el puntaje público.
+- CV agosto sobre el ensamble de 8: 0.72937 -> 0.72965 (+0.00028), sube en los 3 folds.
+- Público: sub06 0.725135 | sub07 (final_m1v4c) 0.727028 | sub08 (final_m1v4cc) ~0.7272 | sub09 (final_m1v4cc + regla) 0.727921.
+- La mejora pública (+0.0008) es mayor que la de CV (+0.0003): parte puede ser ruido.
+
+Reproducir sub09 desde `src_m1v4/`:
+
+    python run_all.py v4
+    python final_catd4.py
+    python final_cats.py
+    python regla_ingreso.py final_m1v4cc
