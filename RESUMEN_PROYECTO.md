@@ -524,4 +524,8 @@ Reproducir sub09 desde `src_m1v4/`:
 Reproducir desde `src_m1v4/`: `python run_all.py v4`, `python final_catd4.py`, `python final_cats.py`, `python nn_final.py`.
 - **Público: sub11 0.728819** (sub09: 0.727921). Código en el commit e7f0474; `final_nn.csv` del repo = sub11, idéntico.
 
-**Finales (4 dic):** sub11_nn (principal), sub09_m1v4cc_regla y sub08_m1v4c (M1 sin regla, cobertura).
+- **sub12 (final_nn_p40): público 0.728921.** Es la misma red con peso 0.4 en vez de 0.3; verificado en las 68,248 filas
+  (diferencia máxima 0.000001). CV 0.73067 (medida por Fabiana) contra 0.73063: empatados. Reproducir: igual que sub11,
+  con `python nn_final.py 0.4` al final.
+
+**Finales (4 dic, 5:55 p.m.):** sub12_nn_p40, sub11_nn y sub09_m1v4cc_regla.

@@ -4,9 +4,10 @@ Se mezcla en logit con el ensamble de arboles (final_m1v4cc, peso 0.7 / red 0.3)
 CV agosto (mismos folds por cliente): ensamble + regla 0.72965 -> con la red 0.73063, sube en los 3 folds.
 Uso (desde src_m1v4/, despues de run_all.py v4, final_catd4.py y final_cats.py):
     pip install torch
-    python nn_final.py            ->  subs/final_nn.csv
+    python nn_final.py            ->  subs/final_nn.csv      (peso de la red 0.3, sub11)
+    python nn_final.py 0.4        ->  subs/final_nn_p40.csv  (peso de la red 0.4, sub12)
 Usa CPU. Puede haber diferencias minimas de decimales entre maquinas."""
-import os, gc, time
+import os, gc, sys, time
 os.environ["FEATS"] = "feats4.parquet"
 from pathlib import Path
 import numpy as np, pandas as pd, torch, torch.nn as nn
@@ -19,6 +20,9 @@ from link import OUT
 SUBS = Path(__file__).resolve().parents[1] / "subs"
 lg = lambda p: np.log(np.clip(p, 1e-5, 1 - 1e-5) / (1 - np.clip(p, 1e-5, 1 - 1e-5)))
 NB, EPOCAS, LR, WD, DROP, PESO_RED, SEMILLAS = 8, 16, 1.5e-3, 0.2, 0.35, 0.3, 3
+if len(sys.argv) > 1:
+    PESO_RED = float(sys.argv[1])
+SALIDA = "final_nn" if PESO_RED == 0.3 else f"final_nn_p{round(PESO_RED * 100)}"
 CONFIGS = {"chica": dict(k=8, h=96), "ancha": dict(k=16, h=160)}
 
 df = julio_suave(models.df, 4).reset_index(drop=True)
@@ -121,5 +125,5 @@ cambio = set(f.loc[f.D1_INGRESO.notna() & (f.D1_INGRESO != 0), "ID_REGISTRO"])
 p = np.where(sub.ID_REGISTRO.isin(cambio), 0.90 + 0.09 * p, p)
 sub["PROBABILIDAD"] = np.round(p, 6).clip(0, 1)
 assert len(sub) == 68248 and sub.PROBABILIDAD.notna().all()
-sub.to_csv(SUBS / "final_nn.csv", index=False, float_format="%.6f")
-print("guardado subs/final_nn.csv")
+sub.to_csv(SUBS / f"{SALIDA}.csv", index=False, float_format="%.6f")
+print(f"guardado subs/{SALIDA}.csv")
