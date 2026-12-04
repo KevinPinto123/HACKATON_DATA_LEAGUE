@@ -359,9 +359,9 @@ CSV: `subs/final_m1v4.csv`. Sin puntaje publico al escribir esto.
 
 | Ensamble | CV | Publico |
 |---|---|---|
-| M1+v4 (5 modelos) | 0.72863 | no enviado |
-| + CatBoost prof. 4 (final_m1v4c) | 0.72918 | **0.727028** |
-| + 3 CatBoost: prof. 4, 5 y 6 (final_m1v4cc) | 0.72937 | pendiente |
+| M1+v4 (5 modelos, final_m1v4 = sub07) | 0.72863 | 0.727028 |
+| + CatBoost prof. 4 (final_m1v4c = sub08) | 0.72918 | 0.727171 |
+| + 3 CatBoost: prof. 4, 5 y 6 (final_m1v4cc) | 0.72937 | no enviado solo (base de sub09) |
 
 No sumaron al ensamble (no repetir): LGB 7 hojas, XGB prof. 3, XGB lossguide, LGB ff 0.25, LGB extra-trees 63 hojas.
 Codigo: src_m1v4/ -> run_all.py v4, final_catd4.py, final_cats.py.
@@ -492,7 +492,7 @@ python run_all.py v2       # -> subs/final_v2.csv (cobertura)
 - Tasa de desembolso de esas filas (mayo-agosto, con etiqueta): junio 94.4 % (125 filas), julio 93.8 % (160), agosto 89.0 % (145); el resto 18-28 %. En prueba: 155 filas.
 - Se definió y midió con los meses etiquetados, no con el puntaje público.
 - CV agosto sobre el ensamble de 8: 0.72937 -> 0.72965 (+0.00028), sube en los 3 folds.
-- Público: sub06 0.725135 | sub07 (final_m1v4c) 0.727028 | sub08 (final_m1v4cc) ~0.7272 | sub09 (final_m1v4cc + regla) 0.727921.
+- Público: sub06 0.725135 | sub07 (final_m1v4) 0.727028 | sub08 (final_m1v4c) 0.727171 | sub09 (final_m1v4cc + regla) 0.727921.
 - La mejora pública (+0.0008) es mayor que la de CV (+0.0003): parte puede ser ruido.
 
 Reproducir sub09 desde `src_m1v4/`:
@@ -501,3 +501,16 @@ Reproducir sub09 desde `src_m1v4/`:
     python final_catd4.py
     python final_cats.py
     python regla_ingreso.py final_m1v4cc
+
+### 7.11 Verificación final y pruebas del 4 dic (tarde, Kevin)
+
+- **Reproducción:** clon limpio de `m1-enlace` en Windows (32 hilos), con los 4 comandos de arriba. El CSV no sale
+  idéntico bit a bit (se entrenó en Linux con 2 hilos), pero la correlación de rangos con sub09 es 0.99993. Enviado
+  como **sub10: público 0.727852**, frente a 0.727921 de sub09 (diferencia de ruido). **El código de sub09 es reproducible.**
+- **Optuna sobre lgbx** (`work_m1v4/optuna_lgbx.csv`): la mejor zona (min_child ~210, feature_fraction ~0.75) sube
+  el modelo solo de 0.7267 a 0.7287. Pero en el ensamble de 8 + regla suma solo +0.0001 (0.72965 a 0.72973–0.72978),
+  y con algunos pesos baja en el fold 1. **No pasa la regla: no se usa.**
+- **Regla con otros cambios del perfil** (estado civil, vivienda, educación): casi nunca cambian (0–17 por mes). Sin señal.
+- **Registros sin enlazar con un candidato de ingreso distinto:** 50–66 por mes, con tasa normal (17–28 %).
+  El segundo pase de `link_m1.py` ya captura todos los casos reales.
+- **Finales:** sub09 (principal), sub08 (M1 sin regla) y sub06 (receta original).
