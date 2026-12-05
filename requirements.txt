@@ -1,3 +1,4 @@
+# Python 3.11 o superior (probado con 3.13)
 numpy==2.4.5
 pandas==2.3.3
 scipy==1.16.3
@@ -7,3 +8,10 @@ xgboost==3.4.1
 catboost==1.2.10
 pyarrow==24.0.0
 openpyxl==3.1.5
+# Red neuronal del modelo final (solo CPU). Versión no fijada en el entorno original: la red puede variar en los últimos decimales.
+torch>=2.5
+# Notebooks
+matplotlib==3.11.2
+ipykernel==7.4.0
+nbformat==5.11.1
+nbconvert==7.17.2

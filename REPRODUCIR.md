@@ -4,8 +4,7 @@
 
 - Python 3.11 o superior (probado con 3.13.7 en Windows 11, 32 hilos).
 - `pip install -r requirements.txt`
-- La data viene en `data/reto1_datos.zip`. Si faltan los CSV, `run_all.py` la extrae sola en
-  `data-league-2026-reto-1-anticipa-quien-tomara-un-credito/`, que queda al lado de `src/`.
+- La data **no está en el repo**: copia `entrenamiento.csv`, `prueba.csv` y `plantilla_envio.csv` (Kaggle, Data League 2026 · Reto 1) en `data/`. Ver README.
 
 ## Modelo final (el que quedó #4 en el ranking privado)
 

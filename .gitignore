@@ -1,4 +1,6 @@
-# Datos de la competencia (se descargan de Kaggle; no se redistribuyen)
+# Datos de la competencia (se descargan de Kaggle; no se redistribuyen). data/ queda vacía: aquí se copian train y test
+data/*
+!data/.gitkeep
 data-league-2026-reto-1-anticipa-quien-tomara-un-credito/
 *.csv.zip
 # Intermedios pesados (se regeneran con src/run_all.py)

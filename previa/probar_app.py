@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 A = Path(__file__).resolve().parent; cual = sys.argv[1] if len(sys.argv) > 1 else "demo"
 url = cual if cual.startswith("http") else (A / {"demo": "demo/index.html", "local": "local/PREVIA.html"}[cual]).as_uri(); cap = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-CSV = A.parent / "data-league-2026-reto-1-anticipa-quien-tomara-un-credito" / "prueba.csv"
+CSV = A.parent / "data" / "prueba.csv"
 err, red, abiertos = [], [], []
 def ok(c, t): print(("  ok   " if c else "  MAL  ") + t); (None if c else err.append(t))
 num = lambda s: float(re.sub(r"[^\d.\-]", "", s.replace("−", "-")) or "nan")

@@ -3,7 +3,7 @@ import os
 import numpy as np, pandas as pd
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[1] / "data-league-2026-reto-1-anticipa-quien-tomara-un-credito"
+DATA = Path(__file__).resolve().parents[1] / "data"   # aquí van entrenamiento.csv, prueba.csv y plantilla_envio.csv (ver README)
 # DIA30=1 activa la correccion del dia 30 (ver oracle_anchor) y escribe en otra carpeta,
 # para que "run_all.py v4" siga reproduciendo final_m1v4 sin cambios.
 DIA30 = os.environ.get("DIA30", "0") == "1"
