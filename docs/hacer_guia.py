@@ -51,7 +51,8 @@ T([["9:00 – 15:00", "Construcción. Va todo el equipo, con laptops"], ["15:00"
 P("Se entregan tres cosas: <b>MVP funcional, presentación y código reproducible.</b>")
 P("Dónde está PREVIA", h2)
 B(["<b>Demo pública</b> (clientes ficticios): <b>previa-demo.vercel.app</b>. Sirve en celular y en computadora.",
-   "<b>Versión del evento</b> (cartera real del reto): archivo PREVIA.html en la laptop de Kevin. Abre sin internet. <b>No se comparte ni se sube</b>: las reglas prohíben publicar la data."])
+   "<b>Versión del evento</b> (cartera real del reto): archivo PREVIA.html en la laptop de Kevin. Abre sin internet. <b>No se comparte ni se sube</b>: las reglas prohíben publicar la data.",
+   "<b>Ingreso:</b> las dos piden usuario y clave. En la demo pública basta el botón <b>Entrar con la cuenta demo</b>; en PREVIA.html se escribe la cuenta del jurado, que tiene Kevin."])
 S.append(PageBreak())
 
 # ---------- 2

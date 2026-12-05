@@ -6,7 +6,9 @@ CSV = R.parent / "previa/ejemplo_mes_nuevo.csv"
 def foto(x, n, **k): x.screenshot(path=str(I / f"{n}.jpg"), type="jpeg", quality=88, **k)
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome"); c = b.new_context(viewport=dict(width=1440, height=900), device_scale_factor=2, locale="es-PE"); g = c.new_page()
-    g.goto(url); g.wait_for_timeout(500); foto(g, "intro"); [g.click("#nx") for _ in range(3)]; g.wait_for_timeout(1200)
+    g.goto(url); g.wait_for_timeout(300)
+    if g.locator("#acc-demo").count(): foto(g, "ingreso"); g.click("#acc-demo"); g.wait_for_selector("#vista", state="visible")
+    g.wait_for_timeout(500); foto(g, "intro"); [g.click("#nx") for _ in range(3)]; g.wait_for_timeout(1200)
     foto(g, "oportunidades")
     g.locator("tbody tr").first.click(); g.wait_for_timeout(500); g.locator("#qs input").nth(1).fill("6"); g.wait_for_timeout(300); foto(g.locator("#panel"), "ficha"); g.keyboard.press("Escape")
     g.set_input_files("#archivo", str(CSV)); g.wait_for_selector("#volver", timeout=60000); g.wait_for_timeout(900); foto(g, "mes_nuevo"); g.click("#volver"); g.wait_for_timeout(400)

@@ -168,7 +168,8 @@ body.sin-sesion #lado,body.sin-sesion #vista{display:none}html:has(body.sin-sesi
 #acceso{position:fixed;inset:0;background:linear-gradient(150deg,#ECFDF5,#fff 55%,#D1FAE5);z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}
 #acceso .caja{width:min(400px,100%);background:#fff;border-radius:24px;box-shadow:0 40px 90px -40px rgba(4,120,87,.45);padding:34px;display:flex;flex-direction:column;gap:14px}
 #acceso .logo svg{height:30px;width:auto}#acceso h1{margin-top:6px}#acceso label.c{font-size:14px}#acceso input{padding:11px 13px;font-size:16px}
-#acceso .err{min-height:20px;color:var(--rojo);font-size:14px}#acceso .b{padding:12px 16px;font-size:15px}
+#acceso .err{min-height:20px;color:var(--rojo);font-size:14px}#acceso .b{padding:12px 16px;font-size:15px;justify-content:center}
+#acceso .demo{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:16px;border-top:1px solid var(--l);text-align:center;font-size:13.5px;color:var(--t2)}#acceso .demo b{color:var(--t)}
 </style>
 </head>
 <body>
@@ -190,7 +191,7 @@ body.sin-sesion #lado,body.sin-sesion #vista{display:none}html:has(body.sin-sesi
 <div id="aviso" role="status" aria-live="polite"></div>
 <div id="tip" hidden></div>
 <input type="file" id="archivo" accept=".csv,text/csv" hidden>
-<script>window.ACCESO_CFG={"s": "34977c846695d024", "i": 200000, "h": "e13a06a62c791bd46fc3869124f430009308b183e10b9538edbf38ec9a553f1d"};</script>
+<script>window.ACCESO_CFG={"s": "e52b35e3f0a10fcc", "i": 200000, "h": "de6da34805190078bc37c4c0cdd63ff5e13f77f86d964a4f66480ca361a09539", "d": ["jurado", "Previa-3255her"]};</script>
 <script>/* PREVIA · acceso de demostración.
    OJO: es una puerta en el navegador, no seguridad real. Los datos viajan dentro del mismo HTML; para proteger datos
    de verdad hace falta un servidor que autentique. Aquí solo se evita que se abra la app sin pasar por el ingreso.
@@ -199,7 +200,7 @@ body.sin-sesion #lado,body.sin-sesion #vista{display:none}html:has(body.sin-sesi
   "use strict";
   const C = window.ACCESO_CFG, KS = "previa:sesion", $ = s => document.querySelector(s);
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-  const enc = new TextEncoder();
+  const enc = new TextEncoder(), esc = s => String(s).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
   async function hash(u, c) {
     const k = await crypto.subtle.importKey("raw", enc.encode(c), "PBKDF2", false, ["deriveBits"]);
     return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: C.i, salt: enc.encode(C.s + ":" + u.trim().toLowerCase()) }, k, 256));
@@ -217,9 +218,11 @@ body.sin-sesion #lado,body.sin-sesion #vista{display:none}html:has(body.sin-sesi
       <label class="c">Usuario<input type="text" name="u" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
       <label class="c">Clave<input type="password" name="c" autocomplete="current-password" required></label>
       <p class="err" id="acc-err" role="alert" aria-live="assertive"></p>
-      <button class="b p" type="submit">Entrar</button></form>`;
+      <button class="b p" type="submit">Entrar</button>
+      ${C.d ? `<div class="demo"><span>Cuenta demo · <b>${esc(C.d[0])}</b> / <b>${esc(C.d[1])}</b></span><button class="b s" type="button" id="acc-demo">Entrar con la cuenta demo</button></div>` : ""}</form>`;
     const f = e.querySelector("form"), er = $("#acc-err"), bt = f.querySelector("button");
     f.u.focus();
+    const bd = $("#acc-demo"); if (bd) bd.onclick = () => { f.u.value = C.d[0]; f.c.value = C.d[1]; f.requestSubmit(); };
     f.onsubmit = async ev => {
       ev.preventDefault(); if (bt.disabled) return;
       if (!f.u.value || !f.c.value) { er.textContent = "Escribe usuario y clave."; return; }

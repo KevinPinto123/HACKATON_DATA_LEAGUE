@@ -19,7 +19,7 @@ python previa/construir.py            # arma los dos HTML
 ## Acceso de demostración
 
 `construir.py` lee `PREVIA_USUARIO` y `PREVIA_CLAVE` (variables de entorno) y guarda solo un hash en el HTML; la clave no está en el repo.
-Sin esas variables la app se arma sin ingreso. Es una puerta en el navegador, **no seguridad real**: los datos van dentro del mismo HTML.
+La demo pública muestra esa cuenta y un botón «Entrar con la cuenta demo» para entrar con un clic; `local/PREVIA.html` no la lleva. Sin esas variables la app se arma sin ingreso. Es una puerta en el navegador, **no seguridad real**: los datos van dentro del mismo HTML.
 
 ```
 PREVIA_USUARIO=... PREVIA_CLAVE=... python previa/construir.py

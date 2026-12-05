@@ -160,4 +160,5 @@ body.sin-sesion #lado,body.sin-sesion #vista{display:none}html:has(body.sin-sesi
 #acceso{position:fixed;inset:0;background:linear-gradient(150deg,#ECFDF5,#fff 55%,#D1FAE5);z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}
 #acceso .caja{width:min(400px,100%);background:#fff;border-radius:24px;box-shadow:0 40px 90px -40px rgba(4,120,87,.45);padding:34px;display:flex;flex-direction:column;gap:14px}
 #acceso .logo svg{height:30px;width:auto}#acceso h1{margin-top:6px}#acceso label.c{font-size:14px}#acceso input{padding:11px 13px;font-size:16px}
-#acceso .err{min-height:20px;color:var(--rojo);font-size:14px}#acceso .b{padding:12px 16px;font-size:15px}
+#acceso .err{min-height:20px;color:var(--rojo);font-size:14px}#acceso .b{padding:12px 16px;font-size:15px;justify-content:center}
+#acceso .demo{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:16px;border-top:1px solid var(--l);text-align:center;font-size:13.5px;color:var(--t2)}#acceso .demo b{color:var(--t)}
