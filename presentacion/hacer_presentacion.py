@@ -39,14 +39,14 @@ def g_julio():
 def g_cv():
     """Nuestra validación (CV) contra Kaggle en cada versión: van juntas."""
     et = ["Base", "Ensamble", "Enlace", "Regla", "Red"]
-    cv = [0.7222, 0.7263, 0.7286, 0.7297, 0.7306]; kg = [0.7217, 0.7251, 0.7270, 0.7279, 0.7288]
+    cv = [0.7222, 0.7263, 0.7294, 0.7297, 0.7306]; kg = [0.7217, 0.7251, 0.7272, 0.7279, 0.7288]
     W, H, l, r, t, b = 680, 340, 70, 190, 24, 300
     x = lambda i: l + (W - l - r) * i / 4; y = lambda v: b - (b - t) * (v - 0.720) / 0.012
     s = ""
     for v in (0.720, 0.724, 0.728, 0.732):
         s += f'<line x1="{l}" x2="{W-r}" y1="{y(v)}" y2="{y(v)}" stroke="#EDF1F4"/><text x="{l-10}" y="{y(v)+5}" text-anchor="end">{v:.3f}</text>'
     for i, e in enumerate(et): s += f'<text x="{x(i)}" y="{H-8}" text-anchor="middle">{e}</text>'
-    for serie, c, nom in ((kg, GR, "Kaggle"), (cv, V, "Nuestra CV")):
+    for serie, c, nom in ((kg, GR, "Kaggle público"), (cv, V, "Nuestra CV")):
         s += f'<path d="M{" L".join(f"{x(i):.1f} {y(v):.1f}" for i, v in enumerate(serie))}" fill="none" stroke="{c}" stroke-width="3" stroke-linejoin="round"/>'
         s += "".join(f'<g><title>{nom} · {et[i]}: {v:.4f}</title><circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="7" fill="{c}" stroke="#fff" stroke-width="2.5"/></g>' for i, v in enumerate(serie))
         s += f'<text x="{x(4)+14}" y="{y(serie[-1])+5}" class="f">{nom} {serie[-1]:.4f}</text>'
@@ -82,20 +82,21 @@ S.append(("hook", f"""
   <div class="izq">
     <div class="logo">{LOGO}</div>
     <p class="kick">Reto 1 · Anticipa quién tomará un crédito</p>
-    <h1>Casi <em>1 de cada 2</em> llamadas termina en crédito.</h1>
-    <p class="lead">PREVIA le dice al banco a quién contactar este mes, por qué canal y cuánto va a ganar.</p>
-    <div class="chips"><span><b>#4</b> de Kaggle (privado) · AUC 0.734</span><span><b>2.5×</b> más éxito que al azar</span></div>
+    <p class="antes">Hoy, llamando al azar: <b>1 de cada 5</b> llamadas termina en crédito.</p>
+    <h1>Con PREVIA, casi <em>1 de cada 2</em>.</h1>
+    <p class="lead">PREVIA le dice al banco a quién llamar primero, por qué canal y cuánto va a ganar. <small>Llamando al 10 % de clientes con mayor probabilidad: 48 % de éxito frente a 19 %, medido en agosto real.</small></p>
+    <div class="chips"><span><b>#4</b> de Kaggle (privado) · AUC 0.734</span><span><b>2.5×</b> más éxito que llamar al azar</span></div>
     <p class="eq">Equipo Wiskiti · Data League 2026</p>
   </div>
-  <div class="der">{marco(img("oportunidades"), "incl")}</div>
-</div>""", "Abrir con la cifra, no con el equipo. «Hoy el banco llama y 4 de cada 5 dicen que no. Con PREVIA, casi 1 de cada 2 llamadas termina en crédito.» 30 s."))
+  <div class="der">{marco(img("oportunidades"), "incl")}<p class="cap">Captura real de PREVIA · demo con clientes ficticios</p></div>
+</div>""", "Abrir con la cifra, no con el equipo. «Hoy el banco llama al azar y solo 1 de cada 5 llamadas termina en crédito. Si llama primero al 10 % que PREVIA pone arriba, casi 1 de cada 2 termina en crédito (48 %).» La captura usa clientes ficticios: por eso ahí dice 44 %. 30 s."))
 
 S.append(("problema", f"""
 <p class="kick">El problema</p><h2>El banco no puede llamar a todos sus clientes</h2>
 <div class="tres">
-  <div class="dato"><b>68,248</b><span>clientes con crédito activo cada mes</span></div>
+  <div class="dato"><b>68,248</b><span>clientes en la cartera cada mes (corte de septiembre)</span></div>
   <div class="dato"><b>1 de cada 5</b><span>toma un crédito si se llama al azar (19.4 %)</span></div>
-  <div class="dato neg"><b>−S/ 3,946</b><span>se pierde llamando al azar al 30 % de la cartera <small>(llamada S/ 6, margen S/ 300, cierre 10 %)</small></span></div>
+  <div class="dato neg"><b>−S/ 3,946</b><span>se pierde llamando al azar al 30 % de la cartera <small>(supuestos: llamada S/ 6, margen S/ 300 por crédito, la llamada asegura 1 de cada 10 créditos)</small></span></div>
 </div>
 <div class="cien"><div class="grilla">{''.join('<i class=on></i>' if k < 19 else '<i></i>' for k in range(100))}</div><p><b>Hoy, de cada 100 llamadas al azar, solo 19 terminan en crédito.</b> Las otras 81 cuestan tiempo, dinero y desgastan la relación con el cliente.</p></div>
 <div class="decision"><div><small>La decisión que apoyamos</small><b>¿A quién contacto primero, por qué canal y a cuántos?</b></div>
@@ -106,24 +107,24 @@ S.append(("datos", f"""
 <p class="kick">Entender la data · criterio 1</p><h2>Dos hallazgos antes de modelar</h2>
 <div class="dos">
   <div class="tarj"><h3><span class="n">1</span>Panel oculto: los mismos clientes cada mes</h3>
-    <p>Cada mes el <b>ID cambia</b>, pero el cliente es el mismo. La antigüedad del primer crédito es una fecha disfrazada: al invertirla reconstruimos a cada cliente.</p>
+    <p>El <b>ID_REGISTRO es nuevo cada mes</b>: no es un ID de cliente. El cliente es el mismo, pero no hay con qué unir los meses. La antigüedad del primer crédito es una fecha disfrazada: al invertirla reconstruimos a cada cliente.</p>
     <div class="flujo-id"><span>ID 1028 · mayo</span><i></i><span>ID 5531 · junio</span><i></i><span>ID 0917 · julio</span></div>
-    <p class="chico sua2">Llave: fecha del primer crédito + género + ingreso + antigüedad en el sistema. Solo con variables entregadas, sin usar la etiqueta.</p>
+    <p class="chico sua2">Armamos nuestra propia llave: fecha del primer crédito + género + ingreso + antigüedad en el sistema financiero. Solo con variables entregadas, sin usar la etiqueta. En el banco se usaría su ID de cliente real.</p>
     <div class="mini2"><div><b>84 %</b><span>enlazados mes a mes</span></div><div><b>31.5 % vs 15.8 %</b><span>quien tomó crédito antes vuelve a tomar el doble</span></div></div></div>
   <div class="tarj"><h3><span class="n">2</span>La etiqueta de julio está contaminada</h3>
     {g_julio()}
-    <p>Julio mezcla créditos de agosto y septiembre. Usado sin cuidado da un AUC <b>falso de 0.81</b>; el real es <b>0.72</b>. Lo limpiamos en vez de usarlo a ciegas.</p></div>
+    <p>En julio, 28 % «tomó crédito» frente al 18–19 % normal: la etiqueta mezcla créditos de agosto y de septiembre. Usado sin cuidado da un AUC <b>falso de hasta 0.81</b>; el real es <b>0.72</b>. Lo corregimos en vez de usarlo a ciegas.</p></div>
 </div>""", "Aquí ganamos la semifinal técnica. Explicar el panel oculto con el ejemplo de IDs. Julio: «si nos quedábamos con 0.81 nos engañábamos». 60 s."))
 
 S.append(("validacion", f"""
 <p class="kick">Modelo sin trampa · criterio 2</p><h2>Medimos como si fuera el futuro</h2>
 <div class="dos ancho">
   <div>
-    <div class="linea-t"><span class="tr">Mayo</span><span class="tr">Junio</span><span class="tr">Julio <small>limpio</small></span><span class="va">Agosto <small>validación</small></span><span class="te">Septiembre <small>predice octubre</small></span></div>
-    <ul class="check"><li><b>Folds por cliente:</b> el cliente que validamos nunca está en el entrenamiento.</li><li><b>Sin fuga:</b> la historia solo usa meses pasados; julio nunca entra como historia.</li><li><b>Regla para aceptar un cambio:</b> mejora en los 3 folds y suma al ensamble.</li></ul>
+    <div class="linea-t"><span class="tr">Mayo</span><span class="tr">Junio</span><span class="tr">Julio <small>corregido</small></span><span class="va">Agosto <small>validación</small></span><span class="te">Septiembre <small>predice octubre</small></span></div>
+    <ul class="check"><li><b>Folds por cliente:</b> el cliente que validamos nunca está en el entrenamiento.</li><li><b>Sin fuga:</b> la historia solo usa meses pasados; julio nunca entra como historia.</li><li><b>Honestos:</b> ajustamos mirando agosto, así que la CV puede ser algo optimista. Por eso la comparamos con Kaggle en cada versión.</li></ul>
   </div>
-  <div class="tarj">{g_cv()}<p class="pie">Nuestra validación y Kaggle se movieron juntas en cada versión (diferencia entre 0.0005 y 0.002). Por eso confiamos en lo que medimos.</p></div>
-</div>""", "Mensaje: los números son creíbles. Si preguntan por fuga: folds por cliente, historia solo pasada, julio nunca como historia. 45 s."))
+  <div class="tarj">{g_cv()}<p class="pie">Nuestra validación (agosto) y el ranking público de Kaggle subieron juntos en cada versión, con 0.002 de diferencia como máximo. Por eso confiamos en lo que medimos.</p></div>
+</div>""", "Etapas: Base = un LightGBM; Ensamble = 5 modelos; Enlace = enlace corregido + 8 modelos; Regla = regla de ingreso; Red = red neuronal. Mensaje: los números son creíbles. Si preguntan por fuga: folds por cliente, historia solo pasada, julio nunca como historia. 45 s."))
 
 S.append(("modelo", """
 <p class="kick">Cómo funciona · en 30 segundos</p><h2>Muchas opiniones distintas, una sola probabilidad</h2>
@@ -131,25 +132,25 @@ S.append(("modelo", """
   <div class="caja"><b>Data</b><small>5 cortes mensuales · 47 variables</small></div><i></i>
   <div class="caja"><b>Enlace de clientes</b><small>reconstruye su historia</small></div><i></i>
   <div class="caja"><b>166 variables</b><small>deuda / ingreso, tarjetas, cambios mes a mes, créditos previos</small></div><i></i>
-  <div class="par"><div class="caja v"><b>8 modelos de árboles</b><small>LightGBM · XGBoost · CatBoost · 60 %</small></div><div class="caja v"><b>Red neuronal</b><small>40 %</small></div></div><i></i>
-  <div class="caja"><b>Regla de ingreso</b><small>si cambió → ~90 %</small></div><i></i>
+  <div class="par"><div class="caja v"><b>8 modelos de árboles</b><small>LightGBM · XGBoost · CatBoost · peso 70 %</small></div><div class="caja v"><b>Red neuronal</b><small>peso 30 %</small></div></div><i></i>
+  <div class="caja"><b>Regla de ingreso</b><small>si cambió → 90 % o más</small></div><i></i>
   <div class="caja y"><b>Probabilidad</b><small>por cliente</small></div>
 </div>
 <div class="cuatro">
   <div><b>Árboles</b><span>Miles de preguntas sí/no: ¿cuántas entidades le prestan?, ¿usa sus tarjetas?, ¿ya tomó créditos?</span></div>
   <div><b>Red neuronal</b><span>Mira los mismos datos de otra forma. Sola es algo peor, pero <b>se equivoca distinto</b> y por eso suma.</span></div>
-  <div><b>Mezcla</b><span>Promediar opiniones distintas reduce el error (en escala logit, 60 / 40).</span></div>
-  <div><b>Regla de ingreso</b><span>Si el banco actualizó su ingreso, desembolsa 89–94 % de las veces. Son pocos (145 en agosto) y los árboles no los separan.</span></div>
+  <div><b>Mezcla</b><span>Promediar opiniones distintas reduce el error (70 % árboles, 30 % red).</span></div>
+  <div><b>Regla de ingreso</b><span>Si su ingreso declarado cambió de un mes a otro, toma crédito el 89–94 % de las veces. Son pocos (145 en agosto) y los árboles no los separan bien.</span></div>
 </div>
-<div class="pesa"><b>Lo que más pesa:</b><span>entidades con deuda de consumo</span><span>uso de tarjetas</span><span>créditos previos del cliente</span><span>cambios de deuda mes a mes</span></div>""", "Super breve. Si el jurado pide detalle: 3 semillas por modelo, iteraciones de la CV ×1.15, red tipo TabM con 8 tramos por variable. En producción bastaría un CatBoost (0.728). 50 s."))
+<div class="pesa"><b>Lo que más pesa:</b><span>entidades con deuda de consumo</span><span>uso de tarjetas</span><span>créditos previos del cliente</span><span>cambios de deuda mes a mes</span></div>""", "Super breve. Si el jurado pide detalle: 3 semillas por modelo, mezcla en escala logit, red tipo TabM con 8 tramos por variable. Con red al 30 % o al 40 % el resultado es prácticamente el mismo (0.73375 vs 0.73374). Hipótesis de la regla: el banco actualiza el ingreso al evaluar un crédito (no confirmada). En producción bastaría un CatBoost (0.728). 50 s."))
 
 S.append(("resultado", f"""
 <p class="kick">Resultado · criterio 2</p><h2>De la línea base al #4 de Kaggle</h2>
 <div class="dos">
   <div class="tarj"><h3>Cada paso sumó (AUC de nuestra validación)</h3>{marco(img("g_auc", 1300), "plano")}
-    <p class="pie">Línea base: un LightGBM simple 0.722 → modelo final 0.731. Al azar sería 0.50.</p></div>
+    <p class="pie">Línea base: un LightGBM simple, 0.722 → modelo final, 0.731. Un modelo al azar daría 0.50.</p></div>
   <div class="tarj"><h3>Nuestras 3 finales en el ranking privado</h3>{g_finales()}
-    <div class="mejor"><b>★ La mejor: árboles + red neuronal + regla (0.7337, puesto #4).</b> La red aportó <b>+0.0006</b> sobre la versión sin red: ve los datos distinto y corrige errores de los árboles. Quedamos a 0.0008 del primero.</div></div>
+    <div class="mejor"><b>★ La mejor: árboles + red neuronal al 30 % + regla (0.7337, puesto #4).</b> La red aportó <b>+0.0006</b> sobre la versión sin red porque se equivoca distinto que los árboles. Con 30 % o 40 % de red da casi igual. Quedamos a 0.0008 del primero.</div></div>
 </div>""", "Mostrar que no fue suerte: cada paso medido y la mejor final se explica por la red neuronal. Las tres finales tienen código reproducible. 45 s."))
 
 S.append(("previa", f"""
@@ -161,12 +162,15 @@ S.append(("previa", f"""
 </div>""", "Aquí va la demo en vivo (2 min): abrir PREVIA, filtrar prioridad alta, abrir la ficha del primero, mover un control de «¿Y si cambia?», tocar WhatsApp. Capturas con clientes ficticios."))
 
 S.append(("campanas", f"""
-<p class="kick">De la lista a la acción · innovación</p><h2>Simula, ejecuta y reporta la campaña</h2>
-<div class="tres-img">
-  <div>{marco(img("simular", 1500))}<p><b>Cuántos contactar.</b> El punto óptimo de ganancia según canal y costos.</p></div>
-  <div>{marco(img("mapa", 1500))}<p><b>Ruta real de visitas.</b> Ordenada para recorrer <b>30 % menos km</b>, con enlace a Google Maps.</p></div>
-  <div>{marco(img("reporte", 1100), "recorte")}<p><b>Reporte en un clic.</b> Listo para imprimir o enviar en PDF.</p></div>
-</div>""", "Innovación (20 % en la final): simulación de escenarios, explicaciones automáticas, ruta optimizada y reporte. Las ubicaciones son simuladas porque la data no trae direcciones: decirlo."))
+<p class="kick">De la lista a la acción · innovación</p><h2>Pregunta, simula, ejecuta y avisa</h2>
+<div class="acc4">
+  <div class="grande">{marco(img("agente", 1700))}<p><b>Agente conectado a la cartera.</b> Se le pregunta en español y responde con cifras y gráficos. También ejecuta: crea campañas, simula, exporta y arma tus propios indicadores.</p></div>
+  <div class="col3">
+    <div class="it">{marco(img("simular", 900))}<p><b>Cuántos contactar.</b> El punto de mayor ganancia según canal y costos.</p></div>
+    <div class="it">{marco(img("mapa", 900))}<p><b>Ruta sobre mapa real</b>, 30 % menos km, y reporte en PDF en un clic. <small>(Ubicaciones simuladas.)</small></p></div>
+    <div class="it">{marco(img("notificaciones", 900))}<p><b>Notificaciones.</b> Cada asesor recibe su lista y su ruta; el gerente, el resumen. Por Gmail, Outlook o WhatsApp.</p></div>
+  </div>
+</div>""", "Innovación (20 % en la final). Mostrar en vivo: pedirle al agente «Crea una campaña por WhatsApp con los 50 mejores de la zona Norte» y luego «Créditos esperados por zona». Si preguntan: el agente funciona en el navegador, con reglas en español, sin enviar datos a internet; en producción se conectaría a un modelo de lenguaje dentro del banco. Notificaciones deja el mensaje listo y la persona confirma el envío. Las ubicaciones del mapa son simuladas porque la data no trae direcciones."))
 
 S.append(("impacto", f"""
 <p class="kick">¿Funciona? · medido con 68,514 clientes que el modelo no vio</p><h2>Agosto real: lo que habría ganado el banco</h2>
@@ -176,7 +180,7 @@ S.append(("impacto", f"""
   <div class="cifras">
     <div><b>48 %</b><span>de éxito llamando al 10 % de arriba (2.5× el azar)</span></div>
     <div><b>56 %</b><span>de los créditos del mes, llamando a 3 de cada 10</span></div>
-    <div class="v"><b>S/ 98,766</b><span>de ganancia con PREVIA frente a <b>−S/ 3,946</b> al azar <small>(30 %, llamada; supuestos editables)</small></span></div>
+    <div class="v"><b>S/ 98,766</b><span>de ganancia con PREVIA frente a <b>−S/ 3,946</b> al azar <small>(llamando al 30 % de la cartera; mismos supuestos, editables en PREVIA)</small></span></div>
   </div>
 </div>""", "Línea base del reto = llamar al azar. Todo medido en agosto con clientes no vistos. La ganancia depende de supuestos que el banco cambia en pantalla. 40 s."))
 
@@ -210,8 +214,8 @@ p,li,span,small{font-size:19px;line-height:1.45}b{font-weight:700}em{font-style:
 #s1{background:linear-gradient(140deg,#047857,#053B2D 62%,#03251C);color:#fff}#s1:before{display:none}
 .portada{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;align-items:center;height:100%}
 .portada .logo svg{height:46px;width:auto}.portada .logo svg path{fill:#fff}.portada .logo svg path:nth-child(-n+3){fill:#6EE7B7}
-.portada .kick{color:#A7F3D0;margin-top:44px}.portada h1{font-size:68px;line-height:1.04;letter-spacing:-.035em;margin:10px 0 22px}
-.portada .lead{font-size:24px;color:#D1FAE5;max-width:620px}.chips{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(167,243,208,.3);border-radius:30px;padding:9px 18px;font-size:17px}.chips b{color:#6EE7B7}
+.portada .kick{color:#A7F3D0;margin-top:44px}.portada h1{font-size:64px;line-height:1.06;letter-spacing:-.035em;margin:8px 0 20px}
+.portada .lead{font-size:24px;color:#D1FAE5;max-width:640px}.portada .lead small{display:block;font-size:17px;color:#A7F3D0;margin-top:10px}.antes{font-size:26px;color:#D1FAE5;margin-top:4px}.antes b{color:#fff;font-size:26px}.cap{text-align:center;color:#8FD9BC;font-size:15px;margin-top:18px}.chips{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(167,243,208,.3);border-radius:30px;padding:9px 18px;font-size:17px}.chips b{color:#6EE7B7}
 .eq{margin-top:56px;color:#8FD9BC;font-size:17px}.marco.incl{transform:perspective(1600px) rotateY(-9deg) rotateX(3deg);box-shadow:0 50px 80px -30px rgba(0,0,0,.6)}
 /* problema */
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.dato{background:#fff;border-radius:22px;padding:28px;border:1px solid #E6EBF1}.dato b{display:block;font-size:52px;letter-spacing:-.03em;color:#047857}.dato.neg b{color:#C2410C}.dato span{color:#334155}.dato small{display:block;color:#64748B;font-size:15px;margin-top:6px}
@@ -239,6 +243,7 @@ p,li,span,small{font-size:19px;line-height:1.45}b{font-weight:700}em{font-style:
 .notas{list-style:none;padding:0;display:grid;gap:14px}.notas li{display:flex;gap:12px;align-items:flex-start;font-size:18px}.notas li>b:first-child{width:30px;height:30px;border-radius:50%;background:#059669;color:#fff;display:grid;place-items:center;font-size:15px;flex:none;margin-top:1px}
 /* campañas */
 .tres-img{display:grid;grid-template-columns:1.25fr 1.25fr .8fr;gap:24px;align-items:start}.tres-img p{margin-top:14px;font-size:17.5px;color:#334155}.marco.recorte{max-height:520px}
+.acc4{display:grid;grid-template-columns:1.45fr 1fr;gap:26px;align-items:start}.acc4 .grande p{margin-top:14px;font-size:18px;color:#334155}.col3{display:grid;gap:14px}.col3 .it{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:center;background:#fff;border:1px solid #E6EBF1;border-radius:16px;padding:10px 16px 10px 10px}.col3 .marco{border-radius:10px;box-shadow:0 0 0 1px rgba(15,23,42,.08)}.col3 p{font-size:16px;color:#334155;line-height:1.38}.col3 small{font-size:14px;color:#64748B}
 /* impacto */
 .imp{display:grid;grid-template-columns:1fr 1fr 360px;gap:22px;align-items:start}.cifras{display:grid;gap:14px}.cifras div{background:#fff;border-radius:18px;padding:18px 22px;border:1px solid #E6EBF1}.cifras b{display:block;font-size:42px;letter-spacing:-.03em;color:#047857;line-height:1.1}.cifras span{font-size:16.5px;color:#334155}.cifras small{font-size:14px;color:#64748B}
 .cifras .v{background:linear-gradient(135deg,#047857,#053B2D);border:0}.cifras .v b{color:#fff}.cifras .v span{color:#D1FAE5}.cifras .v span b{display:inline;font-size:16.5px;color:#FBD5C0}.cifras .v small{color:#A7F3D0}

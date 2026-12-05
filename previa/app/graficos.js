@@ -53,27 +53,46 @@
     s.onpointerleave = ocultar; s.onclick = e => o.elegir(q(e)); s.style.cursor = "pointer";
   }
 
-  /* Barras verticales. o: {v:[{n, y, ref}], fy, base, tip, aria}; ref = marca horizontal por barra */
+  /* Barras verticales (admite negativos). o: {v:[{n, y, ref}], fy, base, tip, aria}; ref = marca horizontal por barra */
   function barras(el, o) {
     const W = ancho(el), H = o.alto || 250, m = { l: 8, r: 8, t: 26, b: 28 }, w = W - m.l - m.r, h = H - m.t - m.b, n = o.v.length;
-    const mx = Math.max(...o.v.map(d => Math.max(d.y, d.ref || 0))) * 1.02, c = w / n, a = Math.min(58, c * .64), Y = v => m.t + h * (1 - v / mx);
-    let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + h}" y2="${m.t + h}" stroke="#D5DDE4"/>`;
+    const ys = o.v.map(d => d.y), mn = Math.min(0, ...ys), mx0 = Math.max(0, o.base || 0, ...o.v.map(d => Math.max(d.y, d.ref || 0))), rg = (mx0 - mn) || 1;
+    const mx = mx0 + rg * .02, c = w / n, a = Math.min(58, c * .64), Y = v => m.t + h * (mx - v) / (mx - mn), y0 = Y(0);
+    let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${y0}" y2="${y0}" stroke="#D5DDE4"/>`;
     o.v.forEach((d, i) => {
-      const x = m.l + c * i + (c - a) / 2, y = Y(d.y), yr = d.ref != null ? Y(d.ref) : y;
-      g += `<g data-k="${i}"><rect x="${m.l + c * i}" y="0" width="${c}" height="${m.t + h}" fill="transparent"/>
-        <path d="M${x} ${m.t + h}V${y + 4}q0 -4 4 -4h${a - 8}q4 0 4 4V${m.t + h}Z" fill="#059669"/>
+      const x = m.l + c * i + (c - a) / 2, y = Y(d.y), yr = d.ref != null ? Y(d.ref) : y, neg = d.y < 0, hb = Math.abs(y0 - y);
+      const barra = neg ? `<rect x="${x}" y="${y0}" width="${a}" height="${hb}" rx="3" fill="#E2956B"/>`
+        : hb > 4 ? `<path d="M${x} ${y0}V${y + 4}q0 -4 4 -4h${a - 8}q4 0 4 4V${y0}Z" fill="#059669"/>` : `<rect x="${x}" y="${y}" width="${a}" height="${hb}" fill="#059669"/>`;
+      g += `<g data-k="${i}"><rect x="${m.l + c * i}" y="0" width="${c}" height="${H}" fill="transparent"/>${barra}
         ${d.ref != null ? `<line x1="${x - 4}" x2="${x + a + 4}" y1="${yr}" y2="${yr}" stroke="#fff" stroke-width="6"/><line x1="${x - 4}" x2="${x + a + 4}" y1="${yr}" y2="${yr}" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>` : ""}
-        <text class="f" x="${x + a / 2}" y="${Math.min(y, yr) - 8}" text-anchor="middle">${o.fy(d.y, c)}</text><text x="${x + a / 2}" y="${H - 8}" text-anchor="middle">${d.n}</text></g>`;
+        <text class="f" x="${x + a / 2}" y="${neg ? y + 16 : Math.min(y, yr) - 8}" text-anchor="middle">${o.fy(d.y, c)}</text><text x="${x + a / 2}" y="${H - 8}" text-anchor="middle">${d.n}</text></g>`;
     });
     if (o.base != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(o.base)}" y2="${Y(o.base)}" stroke="#fff" stroke-width="4" opacity=".7"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(o.base)}" y2="${Y(o.base)}" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>`;
     el.innerHTML = `<svg class="graf" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.aria}">${g}</svg>`;
     conTip(el, o.tip);
   }
 
+  /* Dona con leyenda a la derecha (nombre, valor y %). o: {v:[{n, y}], fy, tip, aria} */
+  const TONOS = ["#047857", "#10B981", "#6EE7B7", "#64748B", "#A3B0BF", "#1E293B", "#D1FAE5"];
+  function dona(el, o) {
+    const W = ancho(el), H = o.alto || 250, R = Math.min(H / 2 - 10, W * .2), r0 = R * .6, cx = R + 12, cy = H / 2;
+    const tot = o.v.reduce((s, d) => s + Math.max(0, d.y), 0) || 1, P = (an, r) => [cx + r * Math.sin(an), cy - r * Math.cos(an)];
+    let a0 = 0, g = "";
+    o.v.forEach((d, i) => {
+      const f = Math.max(0, d.y) / tot, a1 = a0 + Math.min(f, .99999) * 2 * Math.PI, gr = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = P(a0, R), [x1, y1] = P(a1, R), [x2, y2] = P(a1, r0), [x3, y3] = P(a0, r0);
+      if (f > 0) g += `<g data-k="${i}"><path d="M${x0} ${y0}A${R} ${R} 0 ${gr} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${gr} 0 ${x3} ${y3}Z" fill="${TONOS[i % TONOS.length]}" stroke="#fff" stroke-width="2"/></g>`;
+      a0 += f * 2 * Math.PI;
+    });
+    const lx = cx + R + 26, fila = Math.min(30, (H - 20) / Math.max(1, o.v.length)), ly = cy - fila * o.v.length / 2 + fila / 2;
+    g += o.v.map((d, i) => `<g data-k="${i}" transform="translate(${lx} ${ly + i * fila})"><rect x="0" y="-10" width="${Math.max(10, W - lx - 6)}" height="${fila}" fill="transparent"/><rect x="0" y="-6" width="12" height="12" rx="3" fill="${TONOS[i % TONOS.length]}"/><text x="20" y="4">${d.n}</text><text class="f" x="${Math.max(120, W - lx - 6)}" y="4" text-anchor="end">${o.fy(d.y)} · ${Math.round(100 * Math.max(0, d.y) / tot)} %</text></g>`).join("");
+    el.innerHTML = `<svg class="graf" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.aria}">${g}<text class="f" x="${cx}" y="${cy + 6}" text-anchor="middle" style="font-size:17px">${o.fy(tot)}</text></svg>`;
+    conTip(el, o.tip);
+  }
+
   /* Evolución con todos los puntos etiquetados. o: {v:[{n, y}], fy, tip, aria} */
   function linea(el, o) {
     const W = ancho(el), H = o.alto || 250, m = { l: 34, r: 34, t: 34, b: 30 }, w = W - m.l - m.r, h = H - m.t - m.b, n = o.v.length;
-    const ys = o.v.map(d => d.y), mn = Math.min(...ys), mx = Math.max(...ys), X = i => m.l + w * i / (n - 1), Y = v => m.t + 8 + (h - 26) * (1 - (v - mn) / (mx - mn));
+    const ys = o.v.map(d => d.y), mn = Math.min(...ys), mx = Math.max(...ys), X = i => m.l + w * i / Math.max(1, n - 1), Y = v => m.t + 8 + (h - 26) * (1 - (v - mn) / ((mx - mn) || 1));
     const d = o.v.map((p, i) => (i ? "L" : "M") + X(i) + " " + Y(p.y)).join("");
     el.innerHTML = `<svg class="graf" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.aria}">
       <defs><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" stop-opacity=".25"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>
@@ -81,5 +100,5 @@
       ${o.v.map((p, i) => `<g data-k="${i}"><rect x="${X(i) - w / n / 2}" y="0" width="${w / n}" height="${H}" fill="transparent"/><circle cx="${X(i)}" cy="${Y(p.y)}" r="${i === n - 1 ? 7 : 5}" fill="#059669" stroke="#fff" stroke-width="2.5"/><text class="f w" x="${X(i)}" y="${Y(p.y) - 14}" text-anchor="middle">${o.fy(p.y)}</text><text x="${X(i)}" y="${H - 8}" text-anchor="middle">${p.n}</text></g>`).join("")}</svg>`;
     conTip(el, o.tip);
   }
-  window.GRAF = { curva, barras, linea, ocultar, tip: mostrar };
+  window.GRAF = { curva, barras, linea, dona, ocultar, tip: mostrar };
 })();

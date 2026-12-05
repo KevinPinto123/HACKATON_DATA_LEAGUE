@@ -38,20 +38,26 @@
     sol: '<circle cx="12" cy="12" r="9"/><path d="M15 9.200c-.5-1.200-1.600-1.800-3-1.800-1.700 0-3 .9-3 2.300 0 3.200 6 1.600 6 4.800 0 1.400-1.300 2.300-3 2.300-1.500 0-2.700-.7-3.200-2M12 5.800v12.400"/>',
     rut: '<circle cx="6" cy="18.500" r="2"/><circle cx="18" cy="5.500" r="2"/><path d="M8 18.500h7.500a3.200 3.200 0 0 0 0-6.500h-7a3.200 3.200 0 0 1 0-6.500H16"/>',
     esc: '<path d="M12 3.500 5 6v5.500c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6l-7-2.500Z"/><path d="m9 12 2.200 2.200L15.200 10"/>',
-    mas: '<path d="M12 5v14M5 12h14"/>', doc: '<path d="M7 3.500h7l4 4V20a.800.800 0 0 1-.800.800H7a.800.800 0 0 1-.800-.800V4.300A.800.800 0 0 1 7 3.500Z"/><path d="M14 3.500V8h4M9.500 12.500h5M9.500 16h5"/>', dad: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>'
+    mas: '<path d="M12 5v14M5 12h14"/>', doc: '<path d="M7 3.500h7l4 4V20a.800.800 0 0 1-.800.800H7a.800.800 0 0 1-.800-.800V4.300A.800.800 0 0 1 7 3.500Z"/><path d="M14 3.500V8h4M9.500 12.500h5M9.500 16h5"/>', dad: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', bot: '<rect x="4" y="7.5" width="16" height="12" rx="4"/><path d="M12 4v3.5M9 12.5v1M15 12.5v1M2 13v2.5M22 13v2.5"/>',
+    env: '<path d="M4.5 12 20 4.5l-4.500 15-3.500-6.500L4.5 12Z"/><path d="m12 13 8-8.500"/>', usr: '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 20a7 7 0 0 1 14 0"/>', cop: '<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/>',
+    his: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', bas: '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>'
   };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-  const CAN = { visita: ["Visita", "vis"], llamada: ["Llamada", "lla"], whatsapp: ["WhatsApp", "wsp"], correo: ["Correo", "cor"] };
+  const CAN = { visita: ["Visita", "vis"], llamada: ["Llamada", "lla"], whatsapp: ["WhatsApp", "wsp"], correo: ["Correo", "cor"] }, cnl = k => k === "whatsapp" ? "WhatsApp" : CAN[k][0].toLowerCase();
 
   /* ---------- estado guardado en este equipo ---------- */
   const LLAVE = "previa:" + window.CLIENTES.tipo;
   const BASE = {
     cfg: { asesor: "", banco: "tu banco", tel: "", mail: "" },
     sup: { cierre: 10, margen: 300, visita: 20, llamada: 6, whatsapp: .5, correo: .1 },   // supuestos editables en pantalla
-    canal: "llamada", q: 30, modo: "mes", ver: "captura", camp: null
+    canal: "llamada", q: 30, modo: "mes", ver: "captura", camp: null,
+    panel: [], envios: [], leidas: [], meta: 10, reglas: { ing: true, alta: true, camp: true, meta: true, corte: true },
+    equipo: [["Ana Torres", "Asesora", "Norte"], ["Luis Rojas", "Asesor", "Centro"], ["María Quispe", "Asesora", "Sur"], ["Jorge Huamán", "Asesor", "Este"], ["Carla Mendoza", "Gerente", "Todas"]]
+      .map(([n, rol, zona]) => ({ n, rol, zona, mail: n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(" ", ".") + "@banco.example", tel: "" }))   // personas ficticias: se editan en Notificaciones
   };
   let S; try { S = JSON.parse(localStorage.getItem(LLAVE)) || {}; } catch (e) { S = {}; }
-  S = { ...BASE, ...S, cfg: { ...BASE.cfg, ...S.cfg }, sup: { ...BASE.sup, ...S.sup } };
+  S = { ...BASE, ...S, cfg: { ...BASE.cfg, ...S.cfg }, sup: { ...BASE.sup, ...S.sup }, reglas: { ...BASE.reglas, ...S.reglas } };
   const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(S)); } catch (e) { /* sin espacio o modo privado: sigue en memoria */ } };
   let tAviso;
   const aviso = (t, mal) => { const a = $("#aviso"); a.textContent = t; a.className = "v" + (mal ? " mal" : ""); clearTimeout(tAviso); tAviso = setTimeout(() => a.className = "", mal ? 5200 : 2600); };
@@ -62,7 +68,7 @@
   function usar(c) {
     c.ac = new Float64Array(c.n + 1); for (let i = 0; i < c.n; i++) c.ac[i + 1] = c.ac[i] + c.p[i];
     c.total = c.ac[c.n]; c.a = Math.max(1, Math.round(c.n * .1)); c.m = Math.max(c.a, Math.round(c.n * .3)); c.mapa = null;
-    C = c; F.pag = 0; F.sel.clear();
+    C = c; F.pag = 0; F.sel.clear(); if (typeof AG !== "undefined") AG.msgs.length = 0;
   }
   function inicial() {
     const d = window.CLIENTES, ids = b64(d.ids, Uint32Array);
@@ -121,7 +127,7 @@
     requestAnimationFrame(f); return () => { vivo = false; };
   }
   const rango = r => r.style.setProperty("--q", (r.value - r.min) / (r.max - r.min) * 100 + "%");
-  const FMT = { ent, pct: v => pct(v), x: v => v.toFixed(1) + "×", sol, auc: v => v.toFixed(3) }, PREV = new Map();
+  const FMT = { ent, pct: v => pct(v), x: v => v.toFixed(1) + "×", sol, auc: v => v.toFixed(3), pts: v => v.toFixed(1) + " pts" }, PREV = new Map();
   const kpi = (icn, e, v, s, h, tip) => `<div class="tarj kpi${h ? " h" : ""}"${tip ? ` data-tip="${esc(tip)}"` : ""}><div class="e">${ic(icn)}${e}${tip ? '<span class="nf" aria-hidden="true">?</span>' : ""}</div>${Array.isArray(v) ? `<div class="v num" data-n="${v[0]}" data-f="${v[1]}" data-k="${esc(e)}">${FMT[v[1]](v[0])}</div>` : `<div class="v num">${v}</div>`}<div class="s">${s}</div></div>`;
   function animar(r) {   // las cifras suben desde su valor anterior; el texto de ayuda sale al pasar el mouse
     $$(".v[data-n]", r).forEach(el => {
@@ -204,7 +210,7 @@
     let s = 0; for (const i of l) s += C.p[i]; const ex = n ? s / n : 0;
     const act = (F.pmin > 0) + (F.ing > 0) + (F.deu > 0) + (F.ent > 1) + F.cam + !!F.q.trim();
     const que = sel ? "los clientes seleccionados" : F.pr === "todas" ? (act ? "los clientes filtrados" : "toda la cartera") : "la prioridad " + TXP[F.pr].toLowerCase() + (act ? " con filtros" : "");
-    $("#vc").innerHTML = `<span>Si contactas a <b>${que}</b> · <b class="num">${ent(n)}</b> de ${ent(C.n)} clientes</span><span class="sua">Las cifras cambian con los filtros y la selección</span>`;
+    $("#vc").innerHTML = `<span>Si contactas a <b>${que}</b> · <b class="num">${ent(n)}</b> de ${ent(C.n)} clientes</span>`;
     k.innerHTML = kpi("cre", "Créditos esperados", [s, "ent"], `entre <b>${ent(n)}</b> clientes`, 1, "Suma de las probabilidades: cuántos de estos clientes tomarían un crédito el próximo mes.")
       + kpi("obj", "Éxito por contacto", [ex, "pct"], n ? `<b>1 de cada ${Math.max(1, Math.round(1 / Math.max(ex, 1e-9)))}</b> toma crédito` : "sin clientes", 0, "De cada 100 contactos, cuántos terminan en crédito.")
       + kpi("est", "Captas del mes", [C.total ? s / C.total : 0, "pct"], `de <b>${ent(C.total)}</b> créditos esperados`, 0, "Qué parte de todos los créditos del mes está en este grupo.")
@@ -266,9 +272,9 @@
 
   /* ================= 2. CAMPAÑAS ================= */
   let tab = "simular", parar = () => {};
-  const PQ = [...Array(201).keys()].map(i => i / 2);
+  const PQ = [...Array(201).keys()].map(i => i / 2), AGO = { n: MT.n, T: MT.total, cr: q => { const t = q * 2, i = Math.min(199, Math.floor(t)); return MT.acum[i] + (MT.acum[i + 1] - MT.acum[i]) * (t - i); } };
   function serie() {   // créditos acumulados al contactar al mejor q %: esperados este mes o reales de agosto
-    if (S.modo === "agosto") return { n: MT.n, T: MT.total, cr: q => { const t = q * 2, i = Math.min(199, Math.floor(t)); return MT.acum[i] + (MT.acum[i + 1] - MT.acum[i]) * (t - i); } };
+    if (S.modo === "agosto") return AGO;
     return { n: C.n, T: C.total, cr: q => C.ac[Math.round(C.n * q / 100)] };
   }
   function calc(s, q) {
@@ -329,8 +335,15 @@
   const J = { pag: 0, ver: "pend", zona: "Centro", nv: 8 }, PJ = 7;
   function crear(idx) {
     if (S.camp && Object.keys(S.camp.r).length && !confirm("Ya hay una campaña con resultados. ¿Reemplazarla?")) return;
-    S.camp = { canal: S.canal, ids: idx.map(C.id), p: idx.map(i => +C.p[i].toFixed(4)), r: {}, sim: false, total: C.n };
-    guardar(); F.sel.clear(); J.pag = 0; J.ver = "pend"; irEjecutar(); aviso("Campaña con " + u1(idx.length, "cliente", "clientes"));
+    nuevaCamp(idx, S.canal); F.sel.clear(); irEjecutar(); aviso("Campaña con " + u1(idx.length, "cliente", "clientes"));
+  }
+  function nuevaCamp(idx, canal) {
+    S.canal = canal; S.camp = { canal, ids: idx.map(C.id), p: idx.map(i => +C.p[i].toFixed(4)), r: {}, sim: false, total: C.n };
+    J.pag = 0; J.ver = "pend"; J.elegida = false; guardar();
+  }
+  function simularResp() {   // respuestas al azar según la probabilidad de cada cliente
+    const c = S.camp; let n = 0; c.ids.forEach((id, i) => { if (!c.r[id]) { c.r[id] = Math.random() < c.p[i] * S.sup.cierre / 100 ? "a" : "n"; n++; } });
+    if (n) { c.sim = true; guardar(); } return n;
   }
   function irEjecutar(foco) {
     cerrar(); tab = "ejecutar"; if (ruta() !== "campanas") history.pushState(null, "", "#campanas"); pintar();
@@ -358,8 +371,7 @@
     $$("#contacto input").forEach(e => e.oninput = () => { S.cfg[e.dataset.c] = e.value.trim(); guardar(); });
     $$("#jv button").forEach(b => b.onclick = () => { J.ver = b.dataset.k; J.pag = 0; marcar("#jv", b); cola(); });
     $("#sim").onclick = () => {
-      const c = S.camp; let n = 0; c.ids.forEach((id, i) => { if (!c.r[id]) { c.r[id] = Math.random() < c.p[i] * S.sup.cierre / 100 ? "a" : "n"; n++; } });
-      if (!n) return aviso("Toda la campaña ya está gestionada"); c.sim = true; guardar(); J.ver = "hechos"; J.pag = 0; pintar(); aviso(u1(n, "respuesta simulada", "respuestas simuladas"));
+      const n = simularResp(); if (!n) return aviso("Toda la campaña ya está gestionada"); J.ver = "hechos"; J.pag = 0; pintar(); aviso(u1(n, "respuesta simulada", "respuestas simuladas"));
     };
     $("#ex").onclick = () => bajar("previa_campana.csv", [["cliente", "probabilidad", "canal", "resultado"]].concat(S.camp.ids.map((id, i) => [id, S.camp.p[i], CAN[S.camp.canal][0], { a: "Aceptó", n: "No interesado" }[S.camp.r[id]] || "Pendiente"])));
     $("#rep").onclick = reporte;
@@ -491,30 +503,551 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
     aviso(w ? "Reporte listo: imprímelo o guárdalo en PDF" : "Permite ventanas emergentes para ver el reporte", !w);
   }
 
+  /* ================= CONSULTAS: un solo motor para Resultados, Notificaciones y el Agente ================= */
+  const ZN = Object.keys(ZON), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const zonaDe = i => { if (!C.zo) { C.zo = new Uint8Array(C.n); for (let k = 0; k < C.n; k++) C.zo[k] = ZN.indexOf(lugar(C.id(k)).zo); } return ZN[C.zo[i]]; };
+  const sumP = l => { let s = 0; for (const i of l) s += C.p[i]; return s; };
+  const media = (l, c) => { let s = 0, n = 0; for (const i of l) { const v = V(i, c); if (v === v) { s += v; n++; } } return n ? s / n : 0; };
+  const tramo = (v, cs, et) => { if (v !== v) return "Sin dato"; let k = 0; while (k < cs.length && v >= cs[k]) k++; return et[k]; };
+  const ET = { ing: ["< S/ 1.5k", "S/ 1.5–2.5k", "S/ 2.5–3.5k", "S/ 3.5–5k", "S/ 5k+"], deu: ["< S/ 5k", "S/ 5–20k", "S/ 20–50k", "S/ 50–100k", "S/ 100k+"], pro: ["< 10 %", "10–20 %", "20–30 %", "30–50 %", "50 %+"], tar: ["Sin uso", "< S/ 1k", "S/ 1–3k", "S/ 3k+"], ent: ["0", "1", "2", "3", "4", "5+"] };
+  const DIMS = {
+    zona: { n: "zona", g: zonaDe, o: ZN },
+    prioridad: { n: "prioridad", g: i => TXP[prio(i)], o: ["Alta", "Media", "Baja"] },
+    canal: { n: "canal sugerido", g: i => CAN[canalDe(i)][0], o: Object.values(CAN).map(c => c[0]) },
+    oferta: { n: "oferta", g: i => oferta(i)[0], o: ["Unificar pagos", "Tarjeta a cuotas", "Renovación", "Crédito nuevo"] },
+    ingreso: { n: "rango de ingreso", g: i => tramo(V(i, "INGRESO"), [1500, 2500, 3500, 5000], ET.ing), o: ET.ing },
+    deuda: { n: "rango de deuda", g: i => tramo(V(i, "SALCAP_TOT_RCC"), [5e3, 2e4, 5e4, 1e5], ET.deu), o: ET.deu },
+    entidades: { n: "entidades con deuda", g: i => tramo(V(i, "NROENT_TOT_RCC"), [1, 2, 3, 4, 5], ET.ent), o: ET.ent },
+    probabilidad: { n: "rango de probabilidad", g: i => tramo(C.p[i], [.1, .2, .3, .5], ET.pro), o: ET.pro },
+    tarjeta: { n: "uso de tarjetas", g: i => tramo(V(i, "MTOUSO_TARJETA_RCC"), [.01, 1000, 3000], ET.tar), o: ET.tar },
+    nuevo: { n: "ingreso nuevo", g: i => nuevo(i) ? "Ingreso nuevo" : "Sin cambio", o: ["Ingreso nuevo", "Sin cambio"] }
+  };
+  const scorto = v => (v < 0 ? "−" : "") + "S/ " + corto(Math.abs(v));
+  const METS = {
+    clientes: { n: "Clientes", f: l => l.length, fm: ent, fc: corto },
+    creditos: { n: "Créditos esperados", f: sumP, fm: ent, fc: corto },
+    prob: { n: "Probabilidad promedio", f: l => l.length ? sumP(l) / l.length : 0, fm: x => pct(x), fc: x => pct(x) },
+    ingreso: { n: "Ingreso promedio", f: l => media(l, "INGRESO"), fm: sol, fc: scorto },
+    deuda: { n: "Deuda promedio", f: l => media(l, "SALCAP_TOT_RCC"), fm: sol, fc: scorto },
+    ganancia: { n: "Ganancia esperada", f: l => sumP(l) * S.sup.cierre / 100 * S.sup.margen - l.length * S.sup[S.canal], fm: sol, fc: scorto }
+  };
+  const CAMPOS = {
+    p: { n: "Probabilidad", re: /probabilidad|prob\b|puntaje|score/, fm: x => pct(x) },
+    INGRESO: { n: "Ingreso", re: /ingresos?|sueldos?|salarios?/, fm: sol },
+    NROENT_TOT_RCC: { n: "Entidades con deuda", re: /entidades(?: con deuda)?|bancos/, fm: ent },
+    SALCAP_TOT_RCC: { n: "Deuda total", re: /deudas?(?: total)?|endeudamiento/, fm: sol },
+    MTOUSO_TARJETA_RCC: { n: "Uso de tarjetas", re: /(?:uso de )?tarjetas?/, fm: sol },
+    SALDO_VIGENTE: { n: "Saldo con el banco", re: /saldos?/, fm: sol },
+    MESES_PENDIENTES_MAX: { n: "Meses por pagar", re: /meses (?:pendientes|por pagar)|le falta/, fm: mes },
+    NRO_DESEMBOLSOS_ENT_ULT60M: { n: "Créditos en 5 años", re: /creditos (?:previos|anteriores|en 5 anos)|desembolsos previos/, fm: ent },
+    TASA_MIN_ENT: { n: "Tasa mínima", re: /tasa minima|tasa/, fm: x => x.toFixed(1) + " %" }
+  };
+  const valCampo = (c, i) => c === "p" ? C.p[i] : V(i, c);
+  const cumple = (c, i) => { const x = valCampo(c.c, i); return x === x && (c.op === ">" ? x >= c.v : c.op === "<" ? x <= c.v : c.op === "=" ? Math.abs(x - c.v) < 1e-9 : x >= Math.min(c.v, c.v2) && x <= Math.max(c.v, c.v2)); };
+  function consulta(f = {}) {   // siempre devuelve los índices de mayor a menor probabilidad
+    const r = [], cs = f.conds || [];
+    for (let i = 0; i < C.n; i++) {
+      if (f.pr && prio(i) !== f.pr) continue;
+      if (f.zona && zonaDe(i) !== f.zona) continue;
+      if (f.canal && canalDe(i) !== f.canal) continue;
+      if (f.nue && !nuevo(i)) continue;
+      if (f.oferta && oferta(i)[0] !== f.oferta) continue;
+      if (cs.length && !cs.every(c => cumple(c, i))) continue;
+      r.push(i);
+    }
+    return f.top ? r.slice(0, f.top) : r;
+  }
+  const opTxt = c => { const fm = CAMPOS[c.c].fm; return c.op === ">" ? "≥ " + fm(c.v) : c.op === "<" ? "≤ " + fm(c.v) : c.op === "=" ? "= " + fm(c.v) : "entre " + fm(c.v) + " y " + fm(c.v2); };
+  const descF = (f = {}) => [f.pr && "prioridad " + f.pr, f.zona && "zona " + f.zona, f.canal && "canal " + cnl(f.canal), f.oferta && f.oferta.toLowerCase(), f.nue && "ingreso nuevo",
+    ...(f.conds || []).map(c => CAMPOS[c.c].n.toLowerCase() + " " + opTxt(c)), f.top && "top " + ent(f.top)].filter(Boolean).join(" · ");
+
+  /* ---------- gráficos armables (predefinidos, del agente o a mano) ---------- */
+  const tituloW = w => (w.dim && w.t !== "kpi" ? METS[w.met].n + " por " + DIMS[w.dim].n : METS[w.met].n) + (descF(w.f) ? " · " + descF(w.f) : "");
+  function calcW(w) {
+    const l = consulta(w.f), M = METS[w.met];
+    if (!w.dim || w.t === "kpi") return { l, total: M.f(l) };
+    const D = DIMS[w.dim], g = new Map(D.o.map(k => [k, []]));
+    for (const i of l) { const k = D.g(i); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
+    return { l, v: [...g].filter(x => x[1].length).map(([n, x]) => ({ n, y: M.f(x), c: x.length })) };
+  }
+  function dibW(el, w) {
+    if (!el) return;
+    const r = calcW(w), M = METS[w.met];
+    if (r.v == null) { el.innerHTML = `<div class="wk"><b class="num">${M.fm(r.total)}</b><span>${ent(r.l.length)} de ${ent(C.n)} clientes</span></div>`; return; }
+    if (!r.v.length) { el.innerHTML = `<div class="vacio chico">Sin clientes con esos filtros</div>`; return; }
+    const t = (w.t === "dona" && r.v.some(x => x.y < 0)) || (w.t === "linea" && r.v.length < 2) ? "barras" : w.t, aria = tituloW(w);
+    const tip = k => `${esc(r.v[k].n)}<br>${M.n} <b>${M.fm(r.v[k].y)}</b><br>Clientes <b>${ent(r.v[k].c)}</b>`;
+    if (t === "tabla") el.innerHTML = `<div class="wt"><table><thead><tr><th>${cap(DIMS[w.dim].n)}</th><th class="n">${M.n}</th><th class="n">Clientes</th></tr></thead><tbody>${r.v.map(x => `<tr><td>${esc(x.n)}</td><td class="n num"><b>${M.fm(x.y)}</b></td><td class="n num">${ent(x.c)}</td></tr>`).join("")}</tbody></table></div>`;
+    else if (t === "dona") G.dona(el, { v: r.v, fy: M.fc, aria, tip });
+    else if (t === "linea") G.linea(el, { v: r.v, fy: M.fc, aria, tip });
+    else G.barras(el, { v: r.v, fy: M.fc, aria, tip });
+  }
+  const TIPOS = [["barras", "Barras"], ["linea", "Línea"], ["dona", "Dona"], ["tabla", "Tabla"]];
+  const tarjW = (w, k, ed) => `<div class="tarj wid" id="w${k}"><div class="tit"><h2>${esc(tituloW(w))}</h2>${ed
+    ? `<div class="esp fila">${w.dim && w.t !== "kpi" ? pares("wt" + k, TIPOS, w.t) : ""}<button class="b ic" data-del="${k}" title="Quitar" aria-label="Quitar ${esc(tituloW(w))}">${ic("bas")}</button></div>`
+    : `<button class="b ic esp" data-cp="${k}" title="Copiar a Mi panel" aria-label="Copiar a Mi panel">${ic("mas")}</button>`}</div><div class="wg"></div></div>`;
+
   /* ================= 3. RESULTADOS ================= */
+  const RS = { tab: S.rtab || "impacto", q: 10 };
   function vResultados(v) {
-    const t10 = T10[1], az = MT.tasa, n30 = Math.round(MT.n * .3), u = S.sup, gan = c => c * u.cierre / 100 * u.margen - n30 * u.llamada, gP = gan(MT.acum[60]), gA = gan(n30 * az);
-    const bolas = k => [...Array(100).keys()].map(i => `<i class="${i < k ? "on" : ""}" style="animation-delay:${i * 7}ms"></i>`).join("");
+    v.innerHTML = `<div class="cab"><div><h1>Resultados</h1></div>${pares("rtab", [["impacto", "Impacto", "ray"], ["data", "Data", "cre"], ["modelo", "Modelo", "res"], ["panel", "Mi panel", "est"]], RS.tab)}</div><div id="rc"></div>`;
+    $$("#rtab button").forEach(b => b.onclick = () => { RS.tab = S.rtab = b.dataset.k; guardar(); pintar(); });
+    ({ impacto: rImpacto, data: rData, modelo: rModelo, panel: rPanel })[RS.tab]($("#rc"), v);
+  }
+  function cardCamp() {
     const c = S.camp ? cuenta() : null, ac = c && Math.max(c.n, S.camp.total);
-    v.innerHTML = `<div class="cab"><div><h1>Resultados</h1><p class="sua">Agosto 2025 · ${ent(MT.n)} clientes que el modelo no vio</p></div></div>
-      <div class="heroe"><div><span class="sello">Medido en agosto · ${ent(MT.n)} clientes que el modelo no vio</span><h2>${t10 < .5 ? "Casi 1" : "1"} de cada ${Math.round(1 / t10)} llamadas termina en crédito</h2><p>Llamando al 10 % con mejor puntaje. Al azar: 1 de cada ${Math.round(1 / az)}.</p>
-        <div class="vs"><div><small>Ganancia llamando al 30 %</small><b class="num">${sol(gP)}</b><span>con PREVIA</span></div><div class="az"><small>&nbsp;</small><b class="num">${sol(gA)}</b><span>al azar</span></div></div><p class="nh">Con los supuestos de Campañas: cierre ${u.cierre} %, margen ${sol(u.margen)}, llamada S/ ${u.llamada}.</p></div>
-        <div class="gr2"><div><div class="grilla">${bolas(Math.round(t10 * 100))}</div><p><b>${Math.round(t10 * 100)}</b> de 100 · PREVIA</p></div><div><div class="grilla az">${bolas(Math.round(az * 100))}</div><p><b>${Math.round(az * 100)}</b> de 100 · al azar</p></div></div></div>
-      <div class="kpis">${kpi("res", "AUC", [MT.auc, "auc"], "en clientes no vistos", 1, "Qué tan bien ordena: 0.5 es al azar, 1 es perfecto.")}${kpi("obj", "Éxito en el top 10 %", [T10[1], "pct"], `<b>${(T10[1] / MT.tasa).toFixed(1)}×</b> vs al azar`)}${kpi("cre", "Captura con el 30 %", [CAP30[2], "pct"], `<b>${ent(MT.acum[60])}</b> de ${ent(MT.total)} créditos`)}${kpi("est", "Ranking privado", "#" + MT.puesto, `AUC <b>${MT.privado.toFixed(3)}</b> en Kaggle`)}</div>
+    return `<div class="tarj"><div class="tit"><h2>Campaña actual</h2>${c && S.camp.sim ? '<span class="et sim">Simulada</span>' : ""}</div>${c ? `<div class="emb num">${[["Cartera", ac, "#A7DCC8"], ["Campaña", c.n, "#34C393"], ["Gestionados", c.g, "#059669"], ["Aceptaron", c.a, "#053B2D"]].map(([t, n, k]) => `<div>${t}<span><i style="width:${75 * Math.sqrt(n / ac)}%;background:${k}"></i>${ent(n)}</span></div>`).join("")}</div>
+      <div class="kms num" style="margin-bottom:0"><div>Esperado<b>${pct(S.camp.p.reduce((s, x) => s + x, 0) / c.n * S.sup.cierre / 100, 1)}</b></div><div class="ok">Logrado<b>${c.g ? pct(c.a / c.g, 1) : "–"}</b></div><div class="ok">Margen<b>${sol(c.a * S.sup.margen)}</b></div></div>` : `<div class="vacio" style="padding:40px 10px">${ic("camp")}<h2>Sin campaña activa</h2><a class="b p" href="#campanas">Ir a Campañas</a></div>`}</div>`;
+  }
+  function rImpacto(el, vista) {
+    const bolas = () => [...Array(100).keys()].map(i => `<i style="animation-delay:${i * 6}ms"></i>`).join(""), az = MT.tasa;
+    el.innerHTML = `<div class="heroe"><div><span class="sello">Agosto 2025 · ${ent(MT.n)} clientes reales que el modelo no vio</span><h2 id="hh"></h2>
+      <div class="hq"><div class="fila"><label for="hq">Contactar al</label><b class="num" id="hqv"></b><div class="seg osc esp" id="hc">${Object.entries(CAN).map(([k, c]) => `<button data-k="${k}" aria-pressed="${S.canal === k}" title="${c[0]}" aria-label="${c[0]}">${ic(c[1])}</button>`).join("")}</div></div><input type="range" id="hq" min="1" max="100" step="1" value="${RS.q}"></div></div>
+      <div class="gr2"><div><div class="grilla" id="gp">${bolas()}</div><p><b id="np" class="num"></b> de 100 · PREVIA</p></div><div><div class="grilla az" id="ga">${bolas()}</div><p><b id="na" class="num"></b> de 100 · al azar</p></div></div></div>
+      <div class="kpis" id="ki"></div>
+      <div class="rej"><div class="tarj"><div class="tit"><h2>Ganancia según cuántos contactas</h2><div class="ley"><span><i style="background:#059669"></i>PREVIA</span><span><i style="background:#A3B0BF"></i>Al azar</span></div></div><div id="gi"></div></div>${cardCamp()}</div>`;
+    const dib = q => {
+      RS.q = q; const r = calc(AGO, q), np = Math.round(r.ex * 100), na = Math.round(az * 100), R = $("#hq"); R.value = q; rango(R); $("#hqv").textContent = q + " %";
+      $("#hh").innerHTML = `De cada 100 contactos, <em>${np}</em> terminan en crédito`;
+      $$("#gp i").forEach((b, k) => b.classList.toggle("on", k < np)); $$("#ga i").forEach((b, k) => b.classList.toggle("on", k < na)); $("#np").textContent = np; $("#na").textContent = na;
+      let q2 = q; for (let k = .1; k <= q; k += .1) if (AGO.cr(k) >= r.az) { q2 = k; break; }
+      const ah = Math.max(0, r.n - Math.round(MT.n * q2 / 100)), cn = cnl(S.canal);
+      $("#ki").innerHTML = kpi("cre", "Créditos extra", [r.cr - r.az, "ent"], `<b>${ent(r.cr)}</b> con PREVIA · ${ent(r.az)} al azar`, 0, "Créditos captados con PREVIA menos los que se captan contactando al azar a la misma cantidad de clientes.")
+        + kpi("sol", "Ganancia extra", [r.g - r.ga, "sol"], `<b>${sol(r.g)}</b> con PREVIA · ${sol(r.ga)} al azar`, 1, `Por ${cn}: cierre ${S.sup.cierre} %, margen ${sol(S.sup.margen)} y S/ ${S.sup[S.canal]} por contacto. Se editan en Campañas.`)
+        + kpi("ray", "Contactos ahorrados", [ah, "ent"], `<b>${pct(r.n ? ah / r.n : 0)}</b> menos para lograr lo mismo que al azar`, 0, "Contactos que PREVIA se ahorra para captar los mismos créditos que al azar.")
+        + kpi("est", "Captas del mes", [r.cap, "pct"], `de los créditos, contactando a <b>${ent(r.n)}</b>`, 0, "Parte de todos los créditos de agosto que estaba en el grupo contactado.");
+      animar($("#ki"));
+      const todo = PQ.map(k => calc(AGO, k));
+      G.curva($("#gi"), { a: todo.map(c => c.g), b: todo.map(c => c.ga), alto: 300, corte: q, optimo: optimo(AGO), aria: "Ganancia neta según el porcentaje contactado", fy: corto, fp: sol, elegir: k => dib(Math.max(1, Math.round(k))), tip: (k, a, b) => `Contactar ${k.toFixed(0)} %<br>PREVIA <b>${sol(a)}</b><br>Al azar <b>${sol(b)}</b>` });
+    };
+    $("#hq").oninput = e => dib(+e.target.value);
+    $$("#hc button").forEach(b => b.onclick = () => { S.canal = b.dataset.k; guardar(); marcar("#hc", b); dib(RS.q); });
+    vista.redib = () => dib(RS.q); dib(RS.q);
+  }
+  const PRE = [{ t: "dona", met: "creditos", dim: "prioridad" }, { t: "barras", met: "creditos", dim: "zona" }, { t: "barras", met: "clientes", dim: "probabilidad" },
+    { t: "barras", met: "prob", dim: "entidades" }, { t: "barras", met: "prob", dim: "ingreso" }, { t: "dona", met: "creditos", dim: "oferta" }];
+  function rData(el, vista) {
+    let nn = 0; if (C.cambio) for (let i = 0; i < C.n; i++) nn += C.cambio[i];
+    const alta = [...Array(C.a).keys()];
+    el.innerHTML = `<div class="kpis">${kpi("usr", "Clientes", [C.n, "ent"], `corte ${esc(C.corte)}`, 1)}${kpi("cre", "Créditos esperados", [C.total, "ent"], `<b>${pct(C.total / C.n)}</b> de éxito promedio`, 0, "Suma de las probabilidades de toda la cartera.")}${kpi("obj", "Concentración", [sumP(alta) / C.total, "pct"], `de los créditos está en el <b>10 %</b> de clientes`, 0, "Qué parte de los créditos esperados está en la prioridad alta.")}${kpi("ray", "Ingreso nuevo", [nn, "ent"], C.cambio ? "clientes, ~9 de cada 10 toman crédito" : "sin dato en este corte", 0, "Clientes cuyo ingreso declarado cambió este mes.")}</div>
+      <div class="rej">${PRE.map((w, k) => tarjW(w, k, false)).join("")}</div>`;
+    animar(el);
+    $$("[data-cp]", el).forEach(b => b.onclick = () => { S.panel.push({ ...PRE[+b.dataset.cp] }); guardar(); aviso("Copiado a Mi panel"); });
+    vista.redib = () => PRE.forEach((w, k) => dibW($(`#w${k} .wg`, el), w)); vista.redib();
+  }
+  let IMP = null;
+  function importancia() {   // peso promedio de cada variable en el puntaje, sobre una muestra de la cartera
+    if (IMP && IMP.C === C) return IMP.v;
+    const s = new Float64Array(K), paso = Math.max(1, Math.floor(C.n / 600)); let n = 0;
+    for (let i = 0; i < C.n; i += paso) { const a = MO.aportes(C.x, i * K); for (let j = 0; j < K; j++) s[j] += Math.abs(a[j]); n++; }
+    IMP = { C, v: MO.cols.map((c, j) => [NOM[c][0], s[j] / n]).sort((a, b) => b[1] - a[1]).slice(0, 8) }; return IMP.v;
+  }
+  function rModelo(el, vista) {
+    const cal = MT.deciles.reduce((s, d) => s + Math.abs(d[0] - d[1]), 0) / MT.deciles.length, im = importancia(), mx = im[0][1];
+    el.innerHTML = `<div class="kpis">${kpi("res", "AUC", [MT.auc, "auc"], "en clientes no vistos", 1, "Qué tan bien ordena: 0.5 es al azar y 1 es perfecto.")}${kpi("obj", "Éxito en el top 10 %", [T10[1], "pct"], `<b>${(T10[1] / MT.tasa).toFixed(1)}×</b> vs al azar`)}${kpi("cre", "Captura con el 30 %", [CAP30[2], "pct"], `<b>${ent(MT.acum[60])}</b> de ${ent(MT.total)} créditos`)}${kpi("esc", "Error de calibración", [cal * 100, "pts"], "entre lo predicho y lo real", 0, "Diferencia promedio entre la probabilidad predicha y la tasa real en 10 grupos.")}</div>
       <div class="rej"><div class="tarj"><div class="tit"><h2>Éxito por segmento</h2><div class="ley"><span><i style="background:#475569"></i>Al azar ${pct(MT.tasa)}</span></div></div><div id="g1"></div></div>
       <div class="tarj"><div class="tit"><h2>Predicho vs real</h2><div class="ley"><span><i style="background:#0F172A"></i>Predicho</span><span><i style="background:#059669"></i>Real</span></div></div><div id="g2"></div></div>
       <div class="tarj"><div class="tit"><h2>Evolución del AUC</h2></div><div id="g3"></div></div>
-      <div class="tarj"><div class="tit"><h2>Campaña actual</h2>${c && S.camp.sim ? '<span class="et sim">Simulada</span>' : ""}</div>${c ? `<div class="emb num">${[["Cartera", ac, "#A7DCC8"], ["Campaña", c.n, "#34C393"], ["Gestionados", c.g, "#059669"], ["Aceptaron", c.a, "#053B2D"]].map(([t, n, k]) => `<div>${t}<span><i style="width:${75 * Math.sqrt(n / ac)}%;background:${k}"></i>${ent(n)}</span></div>`).join("")}</div>
-        <div class="kms num" style="margin-bottom:0"><div>Esperado<b>${pct(S.camp.p.reduce((s, x) => s + x, 0) / c.n * S.sup.cierre / 100, 1)}</b></div><div class="ok">Logrado<b>${c.g ? pct(c.a / c.g, 1) : "–"}</b></div><div class="ok">Margen<b>${sol(c.a * S.sup.margen)}</b></div></div>` : `<div class="vacio" style="padding:40px 10px">${ic("camp")}<h2>Sin campaña activa</h2><a class="b p" href="#campanas">Ir a Campañas</a></div>`}</div></div>
-      <div class="tarj" style="margin-top:18px"><h2>Integración con el banco</h2><div class="flujo">${[["Core + RCC", "corte mensual"], ["PREVIA", "puntúa y ordena", 1], ["Tácticos", "lista del mes"], ["App del asesor", "contacta y visita"], ["CRM", "registra"], ["Metas", "seguimiento"]].map(x => `<div class="${x[2] ? "y" : ""}">${x[0]}<small>${x[1]}</small></div>`).join("")}</div>
-      <details class="des"><summary>${ic("esc")}Uso responsable</summary><div class="sua">Solo ordena contactos: no aprueba ni rechaza créditos. El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación. Los datos no salen de este equipo. Desarrollado con apoyo de IA.</div></details></div>`;
-    animar(v);
-    v.redib = () => {
+      <div class="tarj"><div class="tit"><h2>Lo que más pesa</h2></div><div class="pesos">${im.map(([n, x]) => `<div><span>${n}</span><i style="width:${(100 * x / mx).toFixed(1)}%"></i></div>`).join("")}</div></div></div>
+      <div class="tarj resp"><h2>${ic("esc")}Uso responsable</h2><ul><li>Solo ordena a quién contactar: no aprueba ni rechaza créditos.</li><li>El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación.</li><li>Los datos no salen de este equipo.</li></ul></div>`;
+    animar(el);
+    vista.redib = () => {
       G.barras($("#g1"), { v: MT.segmentos.map(s => ({ n: s[0] * 100 + " %", y: s[1] })), base: MT.tasa, fy: x => pct(x), aria: "Éxito por segmento", tip: k => { const s = MT.segmentos[k]; return `Top ${s[0] * 100} %<br>Éxito <b>${pct(s[1], 1)}</b><br>Captura <b>${pct(s[2], 1)}</b>`; } });
       G.barras($("#g2"), { v: MT.deciles.map((d, i) => ({ n: i + 1, y: d[1], ref: d[0] })), fy: (x, w) => w < 44 ? Math.round(x * 100) : pct(x), aria: "Tasa real y predicha en 10 grupos", tip: k => `Grupo ${k + 1} de 10<br>Predicho <b>${pct(MT.deciles[k][0], 1)}</b><br>Real <b>${pct(MT.deciles[k][1], 1)}</b>` });
       G.linea($("#g3"), { v: MT.versiones.map(x => ({ n: x[0], y: x[1] })), fy: x => x.toFixed(3), aria: "AUC por versión del modelo", tip: k => `${MT.versiones[k][0]}<br>AUC <b>${MT.versiones[k][1].toFixed(4)}</b>` });
     };
+    vista.redib();
+  }
+  const EJW = ["Créditos esperados por zona", "Dona de clientes por prioridad", "Probabilidad promedio por rango de ingreso en líneas", "Indicador de clientes con ingreso nuevo", "Ingreso promedio por oferta solo prioridad alta", "Tabla de ganancia esperada por zona"];
+  function rPanel(el, vista) {
+    const P = S.panel, op = (id, l, v) => `<select id="${id}">${l.map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+    el.innerHTML = `<div class="tarj agp"><div class="fila"><span class="av">${ic("bot")}</span><h2>Pídele al agente un indicador o gráfico</h2></div>
+      <form id="fp" class="pregunta"><input id="pp" autocomplete="off" placeholder="Ej.: créditos esperados por zona solo prioridad alta" aria-label="Describe el gráfico"><button class="b p">${ic("est")}Crear</button></form>
+      <div class="sug">${EJW.map(t => `<button class="chip" type="button">${t}</button>`).join("")}</div>
+      <details class="des"><summary>${ic("aju")}Armar a mano</summary><div class="mano">
+        <label class="c">Qué medir${op("mm", Object.entries(METS).map(([k, m]) => [k, m.n]), "creditos")}</label>
+        <label class="c">Agrupar por${op("md", [["", "Sin agrupar (indicador)"], ...Object.entries(DIMS).map(([k, d]) => [k, cap(d.n)])], "zona")}</label>
+        <label class="c">Tipo${op("mt", TIPOS, "barras")}</label>
+        <label class="c">Prioridad${op("mp", [["", "Todas"], ["alta", "Alta"], ["media", "Media"], ["baja", "Baja"]], "")}</label>
+        <label class="c">Zona${op("mz", [["", "Todas"], ...ZN.map(z => [z, z])], "")}</label>
+        <button class="b p" id="madd" type="button">${ic("mas")}Agregar</button></div></details></div>
+      ${P.length ? `<div class="rej" id="pg">${P.map((w, k) => tarjW(w, k, true)).join("")}</div>` : `<div class="tarj vacio">${ic("est")}<h2>Tu panel está vacío</h2><p>Escribe arriba lo que quieres ver o elige un ejemplo.</p></div>`}`;
+    const nuevoW = w => { S.panel.push(w); guardar(); pintar(); aviso("Agregado a Mi panel: " + tituloW(w)); };
+    const pedir = t => { const w = widgetDe(entender(t)); if (!w) return aviso("No entendí qué graficar. Prueba: «créditos esperados por zona»", true); nuevoW(w); };
+    $("#fp").onsubmit = e => { e.preventDefault(); pedir($("#pp").value); };
+    $$(".sug .chip", el).forEach(b => b.onclick = () => pedir(b.textContent));
+    $("#madd").onclick = () => { const d = $("#md").value, f = {}; if ($("#mp").value) f.pr = $("#mp").value; if ($("#mz").value) f.zona = $("#mz").value; nuevoW({ t: d ? $("#mt").value : "kpi", met: $("#mm").value, dim: d || null, f }); };
+    P.forEach((w, k) => $$(`#wt${k} button`, el).forEach(b => b.onclick = () => { w.t = b.dataset.k; guardar(); marcar("#wt" + k, b); $(`#w${k} h2`).textContent = tituloW(w); dibW($(`#w${k} .wg`), w); }));
+    $$("[data-del]", el).forEach(b => b.onclick = () => { S.panel.splice(+b.dataset.del, 1); guardar(); pintar(); });
+    vista.redib = () => P.forEach((w, k) => dibW($(`#w${k} .wg`, el), w)); vista.redib();
+  }
+
+  /* ================= 4. NOTIFICACIONES ================= */
+  const NT = { tab: "bandeja", para: "equipo", pl: "asignacion", canal: "gmail", sel: 0, hechos: new Set(), ed: {} };
+  const PL = { equipo: [["asignacion", "Asignación de campaña"], ["prioritarios", "Clientes prioritarios"]], gerente: [["resumen", "Resumen de campaña"], ["impacto", "Impacto del mes"]], clientes: [["oferta", "Oferta personalizada"]] };
+  const CNL = { gmail: ["Gmail", "cor"], outlook: ["Outlook", "cor"], correo: ["App de correo", "cor"], whatsapp: ["WhatsApp", "wsp"] };
+  const REG = [["ing", "Hay clientes con ingreso nuevo"], ["alta", "Hay clientes de prioridad alta sin campaña"], ["camp", "La campaña avanza"], ["meta", "Se cumple la meta de créditos aceptados"], ["corte", "Se carga un corte nuevo"]];
+  const go = r => { cerrar(); if (ruta() === r) pintar(); else location.hash = r; };
+  const irNotif = (para, pl) => { Object.assign(NT, { tab: "enviar", para, pl, sel: 0 }); go("notificaciones"); };
+  function alertas() {
+    const r = [], R = S.reglas;
+    if (R.ing && C.cambio) {
+      const l = []; for (let i = 0; i < C.n; i++) if (C.cambio[i]) l.push(i);
+      if (l.length) r.push({ k: "ing" + C.corte + l.length, ic: "ray", t: `${u1(l.length, "cliente actualizó", "clientes actualizaron")} su ingreso`, d: "Históricamente 9 de cada 10 toman crédito. Conviene contactarlos hoy.", b: [["Crear campaña", "camp", () => crear(l)], ["Ver en la lista", "obj", () => { Object.assign(F, { pr: "todas", cam: true, ab: true, pag: 0 }); go("oportunidades"); }]] });
+    }
+    if (R.alta) {
+      const enC = new Set(S.camp ? S.camp.ids : []), l = []; for (let i = 0; i < C.a; i++) if (!enC.has(C.id(i))) l.push(i);
+      if (l.length) r.push({ k: "alta" + C.corte + l.length, ic: "obj", t: `${u1(l.length, "cliente", "clientes")} de prioridad alta sin campaña`, d: `Suman ${ent(sumP(l))} créditos esperados este mes.`, b: [["Crear campaña", "camp", () => crear(l)], ["Avisar al equipo", "env", () => irNotif("equipo", "prioritarios")]] });
+    }
+    if (S.camp) {
+      const c = cuenta();
+      if (R.camp) r.push({ k: `camp${c.n}-${c.g}-${c.a}`, ic: "camp", t: `Campaña ${pct(c.g / c.n)} gestionada`, d: `${u1(c.a, "aceptó", "aceptaron")} · ${ent(c.n - c.g)} pendientes.`, b: [["Resumen al gerente", "env", () => irNotif("gerente", "resumen")], ["Ver campaña", "pla", () => irEjecutar()]] });
+      if (R.meta && c.a >= S.meta) r.push({ k: `meta${S.meta}-${c.a}`, ic: "est", t: `Meta cumplida: ${u1(c.a, "crédito aceptado", "créditos aceptados")}`, d: `La meta era ${ent(S.meta)}.`, b: [["Avisar al gerente", "env", () => irNotif("gerente", "resumen")]] });
+    }
+    if (R.corte && C.vivo) r.push({ k: "corte" + C.corte + C.n, ic: "sub", t: `Nuevo corte: ${C.corte}`, d: `${ent(C.n)} clientes recalculados en este equipo.`, b: [["Ver oportunidades", "obj", () => go("oportunidades")]] });
+    return r;
+  }
+  function badge() { const b = $("#bdg"); if (!b) return; const n = alertas().filter(a => !S.leidas.includes(a.k)).length; b.textContent = n; b.hidden = !n; }
+  const firma = () => `\n\n${S.cfg.asesor || "Equipo comercial"}\n${S.cfg.banco || "tu banco"} · enviado desde PREVIA`;
+  function destinatarios(para, pl) {
+    const c = S.camp, eq = S.equipo.filter(p => p.rol !== "Gerente"), d = [];
+    if (para === "clientes") {
+      if (c) c.ids.forEach((id, k) => { const i = buscarId(id); if (c.r[id] || i == null || d.length >= 40) return; d.push({ k: id, n: id, det: `${pct(c.p[k])} · ${oferta(i)[0]}`, mail: S.cfg.mail, tel: S.cfg.tel, asunto: "Una propuesta para ti", cuerpo: mensaje(i) }); });
+      return d;
+    }
+    if (para === "gerente") {
+      let asunto, cuerpo;
+      if (pl === "resumen" && c) {
+        const cu = cuenta(), s = c.p.reduce((a, b) => a + b, 0), zs = ZN.map(z => [z, c.ids.filter(id => !c.r[id] && lugar(id).zo === z).length]);
+        asunto = `Campaña por ${cnl(c.canal)}: ${pct(cu.g / cu.n)} gestionada`;
+        cuerpo = `Hola {n},\n\nAsí va la campaña por ${cnl(c.canal)} (corte ${C.corte}):\n• Clientes: ${ent(cu.n)}\n• Gestionados: ${ent(cu.g)} (${pct(cu.g / cu.n)})\n• Aceptaron: ${ent(cu.a)}\n• Créditos esperados: ${ent(s)}\n• Ganancia esperada: ${sol(s * S.sup.cierre / 100 * S.sup.margen - cu.n * S.sup[c.canal])}\n\nPendientes por zona: ${zs.map(z => `${z[0]} ${ent(z[1])}`).join(" · ")}`;
+      } else {
+        const alta = [...Array(C.a).keys()], r = calc(AGO, 10);
+        asunto = `Oportunidades del mes · corte ${C.corte}`;
+        cuerpo = `Hola {n},\n\nResumen del corte ${C.corte}:\n• Clientes: ${ent(C.n)}\n• Créditos esperados: ${ent(C.total)}\n• Prioridad alta: ${ent(C.a)} clientes con ${ent(sumP(alta))} créditos esperados (${pct(sumP(alta) / C.total)} del total)\n\nMedido en agosto con clientes que el modelo no vio: contactando al 10 % de arriba, ${Math.round(r.ex * 100)} de cada 100 contactos terminan en crédito (al azar, ${Math.round(MT.tasa * 100)}).`;
+      }
+      return S.equipo.filter(p => p.rol === "Gerente").map(p => ({ k: p.mail || p.n, n: p.n, det: p.rol, mail: p.mail, tel: p.tel, asunto, cuerpo: cuerpo.replace("{n}", p.n.split(" ")[0]) + firma() }));
+    }
+    return eq.map(p => {
+      const nom = p.n.split(" ")[0], z = ZN.includes(p.zona) ? p.zona : null, base = { k: p.mail || p.n, n: p.n, mail: p.mail, tel: p.tel };
+      if (pl === "asignacion" && c) {
+        const mios = []; c.ids.forEach((id, k) => { if (!c.r[id] && (!z || lugar(id).zo === z)) mios.push(k); });
+        const s = mios.reduce((a, k) => a + c.p[k], 0), ru = z ? datosRuta(c, z, 8) : {};
+        const lista = mios.slice(0, 10).map((k, j) => { const i = buscarId(c.ids[k]); return `${j + 1}. ${c.ids[k]} · ${pct(c.p[k])}${i != null ? " · " + oferta(i)[0] : ""}`; }).join("\n");
+        return { ...base, det: `${p.zona} · ${u1(mios.length, "cliente", "clientes")}`, asunto: `Tu lista de la campaña${z ? " · zona " + z : ""}`,
+          cuerpo: `Hola ${nom},\n\nTe asigno ${u1(mios.length, "cliente", "clientes")}${z ? " de la zona " + z : ""} para la campaña por ${cnl(c.canal)} (corte ${C.corte}). Se esperan ${ent(s)} créditos.${lista ? "\n\nEmpieza por estos:\n" + lista : ""}${mios.length > 10 ? `\n… y ${ent(mios.length - 10)} más en PREVIA` : ""}${ru.tram ? "\n\nRuta sugerida de visitas:\n" + ru.tram[0] : ""}` + firma() };
+      }
+      const enC = new Set(c ? c.ids : []), l = []; for (let i = 0; i < C.a && l.length < 10; i++) if (!enC.has(C.id(i)) && (!z || zonaDe(i) === z)) l.push(i);
+      return { ...base, det: `${p.zona} · ${u1(l.length, "cliente", "clientes")}`, asunto: `Clientes prioritarios de hoy${z ? " · zona " + z : ""}`,
+        cuerpo: `Hola ${nom},\n\nEstos clientes${z ? " de la zona " + z : ""} tienen la mayor probabilidad de tomar un crédito este mes:\n${l.map((i, k) => `${k + 1}. ${C.id(i)} · ${pct(C.p[i])} · ${oferta(i)[0]} · ${CAN[canalDe(i)][0]}`).join("\n")}\n\nContáctalos primero.` + firma() };
+    });
+  }
+  function enviarUno(d, canal) {   // abre el canal con todo listo: enviar lo confirma la persona
+    const tel = (d.tel || "").replace(/\D/g, ""), su = encodeURIComponent(d.asunto), bo = encodeURIComponent(d.cuerpo), to = encodeURIComponent(d.mail || "");
+    if (canal === "whatsapp") { if (!tel) { aviso("Falta el teléfono de " + d.n, true); return false; } abrir(`https://wa.me/${tel.length === 9 ? "51" + tel : tel}?text=${bo}`); }
+    else if (canal === "outlook") abrir(`https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${bo}`);
+    else if (canal === "correo") abrir(`mailto:${encodeURIComponent(d.mail || "")}?subject=${su}&body=${bo}`, false);
+    else abrir(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`);
+    S.envios.unshift({ t: Date.now(), a: d.n, c: canal, s: d.asunto }); S.envios.splice(60); guardar(); aviso(`Listo para enviar a ${d.n} por ${CNL[canal][0]}`); return true;
+  }
+  function vNotificaciones(v) {
+    const al = alertas(), nu = al.filter(a => !S.leidas.includes(a.k)).length;
+    v.innerHTML = `<div class="cab"><div><h1>Notificaciones</h1></div>${pares("ntab", [["bandeja", "Bandeja" + (nu ? " · " + nu : ""), "bell"], ["enviar", "Enviar", "env"], ["equipo", "Equipo", "usr"], ["historial", "Historial", "his"]], NT.tab)}</div><div id="nc"></div>`;
+    $$("#ntab button").forEach(b => b.onclick = () => { NT.tab = b.dataset.k; pintar(); });
+    ({ bandeja: nBandeja, enviar: nEnviar, equipo: nEquipo, historial: nHistorial })[NT.tab]($("#nc"), al);
+  }
+  function nBandeja(el, al) {
+    el.innerHTML = `<div class="nb"><div class="alertas">${al.length ? al.map((a, k) => `<div class="tarj alerta${S.leidas.includes(a.k) ? "" : " nueva"}"><span class="ai">${ic(a.ic)}</span><div><h2>${a.t}</h2><p>${a.d}</p><div class="fila">${a.b.map((b, j) => `<button class="b ch${j ? "" : " p"}" data-a="${k}-${j}">${ic(b[1])}${b[0]}</button>`).join("")}</div></div></div>`).join("") : `<div class="tarj vacio">${ic("ok")}<h2>Todo al día</h2></div>`}</div>
+      <div class="tarj reglas"><h2>Avisarme cuando…</h2>${REG.map(([k, t]) => `<label class="sw"><input type="checkbox" data-r="${k}" ${S.reglas[k] ? "checked" : ""}><span>${t}</span></label>`).join("")}<label class="c">Meta de créditos aceptados<input type="number" id="meta" min="1" step="1" value="${S.meta}"></label></div></div>`;
+    $$("[data-a]", el).forEach(b => b.onclick = () => { const [k, j] = b.dataset.a.split("-").map(Number); al[k].b[j][2](); });
+    $$("[data-r]", el).forEach(x => x.onchange = () => { S.reglas[x.dataset.r] = x.checked; guardar(); pintar(); });
+    $("#meta").onchange = e => { const x = Math.round(+e.target.value); if (x >= 1) { S.meta = x; guardar(); pintar(); } else e.target.value = S.meta; };
+    S.leidas = al.map(a => a.k); guardar(); badge();
+  }
+  function nEnviar(el) {
+    const camp = !!S.camp;
+    if (!camp && NT.para === "clientes") NT.para = "equipo";
+    if (!camp && NT.pl === "asignacion") NT.pl = "prioritarios";
+    if (!camp && NT.pl === "resumen") NT.pl = "impacto";
+    if (!PL[NT.para].some(x => x[0] === NT.pl)) NT.pl = PL[NT.para].find(x => camp || !["asignacion", "resumen"].includes(x[0]))[0];
+    const D = destinatarios(NT.para, NT.pl), cl = d => NT.para + NT.pl + d.k, hechos = D.filter(d => NT.hechos.has(cl(d))).length;
+    NT.sel = Math.max(0, Math.min(NT.sel, D.length - 1));
+    el.innerHTML = `<div class="ne"><div class="tarj cfgn">
+        <div class="paso"><span>Para</span>${pares("np", [["equipo", "Equipo", "usr"], ["gerente", "Gerente", "est"], ["clientes", "Clientes", "cre"]], NT.para)}</div>
+        <div class="paso"><span>Mensaje</span>${pares("npl", PL[NT.para], NT.pl)}</div>
+        <div class="paso"><span>Canal</span>${pares("nca", Object.entries(CNL).map(([k, c]) => [k, c[0], c[1]]), NT.canal)}</div>
+        <div class="paso"><span>Destinatarios</span><b class="num">${ent(hechos)} de ${ent(D.length)} enviados</b></div>
+        <div class="dest" id="nd">${D.map((d, k) => `<button class="dst${k === NT.sel ? " on" : ""}" data-k="${k}"><span class="avt">${esc(d.n.split(" ").map(x => x[0]).join("").slice(0, 2))}</span><span class="dn"><b>${esc(d.n)}</b><small>${esc(d.det)}</small></span>${NT.hechos.has(cl(d)) ? `<span class="okd">${ic("ok")}Enviado</span>` : ""}</button>`).join("") || `<div class="vacio chico">${NT.para === "gerente" ? "Agrega una persona con rol Gerente en Equipo" : NT.para === "clientes" ? "Todos los clientes de la campaña ya fueron gestionados" : "Agrega personas en Equipo"}</div>`}</div></div>
+      <div class="tarj correo">${D.length ? `<div class="cc"><span>Para</span><b id="npara"></b></div><input id="nas" aria-label="Asunto"><textarea id="ncu" rows="15" aria-label="Mensaje"></textarea>
+        <div class="fila"><button class="b p" id="nenv">${ic("env")}<span></span></button><button class="b" id="ncop">${ic("cop")}Copiar</button></div>` : `<div class="vacio">${ic("cor")}<h2>Nada que enviar</h2></div>`}</div></div>`;
+    if (!camp) { ["#np [data-k=clientes]", "#npl [data-k=asignacion]", "#npl [data-k=resumen]"].forEach(s => { const b = $(s); if (b) { b.disabled = true; b.title = "Primero crea una campaña"; } }); }
+    $$("#np button").forEach(b => b.onclick = () => { NT.para = b.dataset.k; NT.pl = PL[NT.para][0][0]; NT.sel = 0; nEnviar(el); });
+    $$("#npl button").forEach(b => b.onclick = () => { NT.pl = b.dataset.k; NT.sel = 0; nEnviar(el); });
+    $$("#nca button").forEach(b => b.onclick = () => { NT.canal = b.dataset.k; nEnviar(el); });
+    $$("#nd .dst").forEach(b => b.onclick = () => { NT.sel = +b.dataset.k; nEnviar(el); });
+    if (!D.length) return;
+    const d = D[NT.sel], e = NT.ed[cl(d)] || {}, wsp = NT.canal === "whatsapp";
+    $("#npara").textContent = `${d.n} · ${wsp ? (d.tel || "sin teléfono") : (d.mail || "sin correo")}`; $("#nas").value = e.asunto ?? d.asunto; $("#ncu").value = e.cuerpo ?? d.cuerpo; $("#nas").hidden = wsp;
+    $("#nenv span").textContent = NT.hechos.has(cl(d)) ? "Enviar de nuevo" : "Enviar a " + d.n.split(" ")[0];
+    const editar = () => { NT.ed[cl(d)] = { asunto: $("#nas").value, cuerpo: $("#ncu").value }; };
+    $("#nas").oninput = editar; $("#ncu").oninput = editar;
+    $("#nenv").onclick = () => {
+      if (!enviarUno({ ...d, asunto: $("#nas").value, cuerpo: $("#ncu").value }, NT.canal)) return;
+      NT.hechos.add(cl(d)); const sig = D.findIndex((x, k) => k > NT.sel && !NT.hechos.has(cl(x))); if (sig >= 0) NT.sel = sig; nEnviar(el);
+    };
+    $("#ncop").onclick = () => {
+      const t = (wsp ? "" : $("#nas").value + "\n\n") + $("#ncu").value, ok = () => aviso("Mensaje copiado");
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => { $("#ncu").select(); document.execCommand("copy"); ok(); });
+    };
+  }
+  function nEquipo(el) {
+    const sel = (c, l, v) => `<select data-c="${c}" aria-label="${c}">${l.map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join("")}</select>`;
+    el.innerHTML = `<div class="tarj"><div class="tabla eq"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Zona</th><th>Correo</th><th>Teléfono</th><th></th></tr></thead><tbody>${S.equipo.map((p, k) => `<tr data-k="${k}"><td><input type="text" data-c="n" value="${esc(p.n)}" aria-label="Nombre"></td><td>${sel("rol", ["Asesor", "Asesora", "Supervisor", "Gerente"], p.rol)}</td><td>${sel("zona", [...ZN, "Todas"], p.zona)}</td><td><input type="email" data-c="mail" value="${esc(p.mail)}" aria-label="Correo"></td><td><input type="tel" data-c="tel" value="${esc(p.tel)}" placeholder="999 888 777" aria-label="Teléfono"></td><td><button class="b ic" data-del="${k}" aria-label="Quitar a ${esc(p.n)}">${ic("bas")}</button></td></tr>`).join("")}</tbody></table></div>
+      <div class="fila" style="margin-top:14px"><button class="b p" id="eadd">${ic("mas")}Agregar persona</button></div></div>`;
+    $$("tbody tr", el).forEach(r => $$("[data-c]", r).forEach(x => { x.oninput = x.onchange = () => { S.equipo[+r.dataset.k][x.dataset.c] = x.value.trim(); guardar(); }; }));
+    $$("[data-del]", el).forEach(b => b.onclick = () => { S.equipo.splice(+b.dataset.del, 1); guardar(); nEquipo(el); });
+    $("#eadd").onclick = () => { S.equipo.push({ n: "Nueva persona", rol: "Asesor", zona: "Centro", mail: "", tel: "" }); guardar(); nEquipo(el); const x = $$("tbody [data-c=n]", el).pop(); x.focus(); x.select(); };
+  }
+  function nHistorial(el) {
+    const fe = t => new Date(t).toLocaleString("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    el.innerHTML = `<div class="tarj">${S.envios.length ? `<div class="his">${S.envios.map(e => `<div><span class="ai">${ic(CNL[e.c][1])}</span><div><b>${esc(e.s)}</b><small>${esc(e.a)} · ${CNL[e.c][0]} · ${fe(e.t)}</small></div></div>`).join("")}</div><div class="fila" style="margin-top:14px"><button class="b" id="hbor">${ic("bas")}Borrar historial</button></div>` : `<div class="vacio">${ic("his")}<h2>Aún no hay envíos</h2></div>`}</div>`;
+    const b = $("#hbor"); if (b) b.onclick = () => { S.envios = []; guardar(); nHistorial(el); };
+  }
+
+  /* ================= 5. AGENTE: entiende español y trabaja sobre la misma cartera ================= */
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[¿?¡!]/g, " ").replace(/\s+/g, " ").trim();
+  const numero = (s, u) => { s = s.replace(/\s/g, ""); let v = /^\d{1,3}([.,]\d{3})+$/.test(s) ? +s.replace(/[.,]/g, "") : parseFloat(s.replace(",", ".")); if (/^(mil|k)/.test(u || "")) v *= 1000; return v; };
+  const CANW = [["whatsapp", /whats ?app|wsp|wasap/], ["correo", /correo|e-?mail|\bmail\b|gmail|outlook/], ["visita", /visita|visitar|presencial/], ["llamada", /llamad|llamar|llamo|llame|telefon/]];
+  const DIMW = [["nuevo", "ingreso nuevo|cambio de ingreso"], ["zona", "zonas?|distritos?"], ["prioridad", "prioridad(?:es)?"], ["canal", "canal(?:es)?(?: sugeridos?)?"], ["oferta", "ofertas?|productos?"], ["ingreso", "(?:rangos? de )?ingresos?|sueldos?"], ["deuda", "(?:rangos? de )?deudas?"], ["entidades", "(?:numero de )?entidades(?: con deuda)?|bancos"], ["probabilidad", "(?:rangos? de |grupos? de )?probabilidad(?:es)?|deciles?|grupos?"], ["tarjeta", "(?:uso de )?tarjetas?"]];
+  const TIPW = [["dona", /\b(?:dona|donut|torta|pastel|circular|pie)\b/], ["linea", /\blineas?\b/], ["tabla", /\btabla\b/], ["kpi", /\b(?:indicador|kpi|cifra)\b/], ["barras", /\b(?:barras?|columnas?)\b/]];
+  const MW = [["ganancia", /ganancia|utilidad|margen|rentab|dinero/], ["creditos", /creditos|desembolsos|tomaran|tomarian/], ["ingreso", /ingresos?|sueldo/], ["deuda", /deuda/], ["prob", /probabilidad|tasa|exito|puntaje|conversion/], ["clientes", /clientes|cuant|cantidad|numero de|personas/]];
+  const CMP = /(?<=\s)(?:(entre)\s*(?:s\/\s*)?(\d[\d.,]*)\s*(%|mil\b|k\b)?\s*y\s*(?:s\/\s*)?(\d[\d.,]*)\s*(%|mil\b|k\b)?|(mayor(?:es)? (?:a|que|de)|mas de|mas que|arriba de|encima de|sobre|superior(?:es)? a|al menos|minimo(?: de)?|desde|>=?|menor(?:es)? (?:a|que|de)|menos de|debajo de|inferior(?:es)? a|maximo(?: de)?|hasta|<=?|igual a|=)\s*(?:s\/\s*)?(-?\d[\d.,]*)\s*(%|mil\b|k\b|soles)?)/g;
+  function entender(t0) {
+    let t = " " + norm(t0) + " "; const q = { f: {}, n0: t.trim() }; let m;
+    const quita = s => { t = t.replace(s, " "); };
+    for (const x of t.match(/\b[a-z]{1,5}-?\d{3,}\b/g) || []) { const i = buscarId(x.toUpperCase()); if (i != null) { q.id = i; quita(x); break; } }
+    for (const [k, re] of DIMW) { const r = new RegExp("\\b(?:por|segun|para cada|en cada|por cada|agrupad[oa]s? por)\\s+(?:" + re + ")\\b"); if (r.test(t)) { q.dim = k; quita(r); break; } }
+    if ((m = t.match(/\bprioridad (alta|media|baja)\b|\b(alta|media|baja) prioridad\b|\blos de (alta|media|baja)\b/))) { q.f.pr = m[1] || m[2] || m[3]; quita(m[0]); }
+    if ((m = t.match(/\bzona\s+(norte|centro|sur|este)\b|\b(?:en|de|del|el)\s+(norte|centro|sur)\b|\b(?:en el|del)\s+(este)\b(?!\s+(?:mes|corte|cliente|ano|grupo))/))) { q.f.zona = cap(m[1] || m[2] || m[3]); quita(m[0]); }
+    if ((m = t.match(/\b(unificar pagos|tarjeta a cuotas|renovacion|credito nuevo)\b/))) { q.f.oferta = { "unificar pagos": "Unificar pagos", "tarjeta a cuotas": "Tarjeta a cuotas", renovacion: "Renovación", "credito nuevo": "Crédito nuevo" }[m[1]]; quita(m[0]); }
+    if ((m = t.match(/\b(?:con |que )?(?:ingreso nuevo|actualiz\w* (?:su |el )?ingreso|cambi\w* (?:de |su |el )?ingreso)\b/))) { q.f.nue = 1; quita(m[0]); }
+    if ((m = t.match(/\bcanal(?: sugerido)? (?:de |por )?(visita|llamada|whatsapp|correo)\b/))) { q.f.canal = m[1]; quita(m[0]); }
+    for (const [k, re] of CANW) if (re.test(t)) { q.canal = k; break; }
+    for (const [k, re] of TIPW) if (re.test(t)) { q.tipo = k; t = t.replace(re, " "); break; }
+    // condiciones: «ingreso mayor a 3000», «más de 60 % de probabilidad», «deuda entre 5 mil y 20 mil»
+    const cs = []; for (const [k, c] of Object.entries(CAMPOS)) { const re = new RegExp(c.re.source, "g"); let x; while ((x = re.exec(t))) cs.push({ k, a: x.index, b: x.index + x[0].length }); }
+    cs.sort((x, y) => (y.b - y.a) - (x.b - x.a)); const cf = []; for (const c of cs) if (!cf.some(d => c.a < d.b && d.a < c.b)) cf.push(c);
+    const borra = [], conds = []; let x; CMP.lastIndex = 0;
+    while ((x = CMP.exec(t))) {
+      const a = x.index, b = a + x[0].length, uno = !x[1], u = uno ? x[8] : (x[3] || x[5]), w = (x[6] || "");
+      let v = numero(uno ? x[7] : x[2], uno ? x[8] : x[3]), v2 = uno ? null : numero(x[4], x[5]);
+      if (!(v === v)) continue;
+      const op = !uno ? "~" : /al menos/.test(w) ? ">" : /menor|menos|debajo|inferior|maximo|hasta|</.test(w) ? "<" : /igual|^=$/.test(w) ? "=" : ">";
+      const ant = cf.filter(c => c.b <= a && a - c.b < 45).sort((p, r) => r.b - p.b)[0], sig = cf.find(c => c.a >= b && c.a - b <= 6), fc = sig || ant;
+      const k = fc ? fc.k : u === "%" ? "p" : "INGRESO";
+      if (k === "p" && (u === "%" || v > 1)) { v /= 100; if (v2 != null) v2 /= 100; }
+      conds.push({ c: k, op, v, v2 }); borra.push([a, b]); if (fc) borra.push([fc.a, fc.b]);
+    }
+    if (borra.length) { const ar = t.split(""); for (const [a, b] of borra) for (let i = a; i < b; i++) ar[i] = " "; t = ar.join(""); }
+    if (conds.length) q.f.conds = conds;
+    if ((m = t.match(/\b(?:al|el|del|un|top)\s*(\d+(?:[.,]\d+)?)\s*%/))) { q.share = Math.min(100, numero(m[1])); quita(m[0]); }
+    if ((m = t.match(/\b(?:top|primer[oa]s|mejores)\s*(\d[\d.,]*)\b/) || t.match(/\b(\d[\d.,]*)\s*(?:mejores|primer[oa]s|clientes|personas|registros)\b/))) { q.n = Math.round(numero(m[1])); quita(m[0]); }
+    if (q.share == null && (m = t.match(/\b(\d+(?:[.,]\d+)?)\s*%/))) q.suelto = Math.min(100, numero(m[1]));
+    for (const [k, re] of MW) if (re.test(t)) { q.met = k; break; }
+    return q;
+  }
+  const hayFiltro = f => !!(f.pr || f.zona || f.canal || f.oferta || f.nue || (f.conds && f.conds.length));
+  function widgetDe(q) {
+    if (!q.met && !q.dim && !hayFiltro(q.f)) return null;
+    const kpiW = q.tipo === "kpi" || !q.dim;
+    return { t: kpiW ? "kpi" : (q.tipo || "barras"), met: q.met || (q.dim ? "creditos" : "clientes"), dim: q.dim || null, f: { ...q.f } };
+  }
+
+  const AG = { msgs: [], hist: [], h: -1 };
+  const avatar = () => `<span class="av">${$(".marca .icono svg").outerHTML}</span>`;
+  const chips = l => `<div class="sug">${l.map(t => `<button class="chip" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const EJ = () => [`¿Cuántos clientes tienen más de 60 % de probabilidad?`, "Top 5 con ingreso mayor a 4000", "Crea una campaña por WhatsApp con los 50 mejores de la zona Norte", "Créditos esperados por zona",
+    "Haz un gráfico de dona de clientes por prioridad", "¿Cuántos debo llamar para ganar más?", "Envía el resumen al gerente", `¿Por qué ${C.id(0)} tiene esa probabilidad?`];
+  const miniK = l => `<div class="mk">${l.map(([t, v, h]) => `<div${h ? ' class="h"' : ""}><small>${t}</small><b class="num">${v}</b></div>`).join("")}</div>`;
+  const tablaCli = (l, extra = []) => `<div class="wt"><table><thead><tr><th>#</th><th>Cliente</th><th class="n">Prob.</th><th>Prioridad</th><th>Oferta</th>${extra.map(c => `<th class="n">${CAMPOS[c].n}</th>`).join("")}</tr></thead><tbody>${l.map(i => `<tr><td class="num">${ent(i + 1)}</td><td><button class="id" data-i="${i}">${esc(C.id(i))}</button></td><td class="n num"><b>${pct(C.p[i])}</b></td><td><span class="et ${prio(i)}">${TXP[prio(i)]}</span></td><td>${oferta(i)[0]}</td>${extra.map(c => `<td class="n num">${CAMPOS[c].fm(valCampo(c, i))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const deF = f => descF(f) ? " con " + descF(f) : "";
+  const exportar = (l, nombre) => bajar(nombre, [["orden", "cliente", "probabilidad", "prioridad", "canal", "oferta"]].concat(l.map(i => [i + 1, C.id(i), C.p[i].toFixed(4), TXP[prio(i)], CAN[canalDe(i)][0], oferta(i)[0]])));
+  function aOport(f) {   // lleva los filtros que la lista entiende; avisa lo que no
+    Object.assign(F, { pr: f.pr || "todas", q: "", pmin: 0, ing: 0, deu: 0, ent: 1, cam: !!f.nue, ab: true, pag: 0, ord: "p", as: false }); F.sel.clear();
+    const no = [f.zona && "zona", f.canal && "canal", f.oferta && "oferta"].filter(Boolean);
+    for (const c of f.conds || []) {
+      if (c.op !== ">") { no.push(CAMPOS[c.c].n.toLowerCase()); continue; }
+      if (c.c === "p") F.pmin = Math.min(.9, Math.round(c.v * 20) / 20); else if (c.c === "INGRESO") F.ing = Math.min(1e4, Math.round(c.v / 250) * 250);
+      else if (c.c === "SALCAP_TOT_RCC") F.deu = Math.min(1e5, Math.round(c.v / 2500) * 2500); else if (c.c === "NROENT_TOT_RCC") F.ent = Math.min(6, Math.max(1, Math.round(c.v))); else no.push(CAMPOS[c.c].n.toLowerCase());
+    }
+    go("oportunidades"); if (no.length) aviso("La lista no filtra por " + no.join(", ") + ": usa al agente para eso", true);
+  }
+  const botCamp = (l, canal) => ({ t: `Crear campaña con ${ent(l.length)}`, ic: "camp", f: () => preguntarAccion(() => rHacerCamp(l, canal || S.canal, "")) });
+  const botExp = (l, n) => ({ t: "Exportar", ic: "baj", f: () => exportar(l, n || "previa_agente.csv") });
+  function rHacerCamp(l, canal, d, forzar) {
+    if (S.camp && Object.keys(S.camp.r).length && !forzar) return { html: `<p>Ya hay una campaña con ${u1(cuenta().g, "gestión", "gestiones")} registradas. ¿La reemplazo por la nueva de ${u1(l.length, "cliente", "clientes")}?</p>`, bot: [{ t: "Sí, reemplazar", ic: "ok", p: 1, f: () => preguntarAccion(() => rHacerCamp(l, canal, d, true)) }, { t: "Ver campaña actual", ic: "pla", f: () => irEjecutar() }] };
+    const prev = S.camp && JSON.parse(JSON.stringify(S.camp)), prevC = S.canal; nuevaCamp(l, canal); badge();
+    const s = sumP(l), inv = l.length * S.sup[canal], g = s * S.sup.cierre / 100 * S.sup.margen - inv;
+    return { pasos: ["Seleccioné " + u1(l.length, "cliente", "clientes") + (d ? " · " + d : ""), "Creé la campaña por " + cnl(canal)],
+      html: `<p>Listo: campaña por <b>${cnl(canal)}</b> con <b>${u1(l.length, "cliente", "clientes")}</b>${d ? " (" + d + ")" : ""}.</p>${miniK([["Créditos esperados", ent(s)], ["Éxito por contacto", pct(s / l.length)], ["Inversión", sol(inv)], ["Ganancia esperada", sol(g), 1]])}`,
+      bot: [{ t: "Ver campaña", ic: "pla", p: 1, f: () => irEjecutar() }, { t: "Avisar al equipo", ic: "env", f: () => irNotif("equipo", "asignacion") }, { t: "Deshacer", ic: "izq", f: b => { S.camp = prev; S.canal = prevC; guardar(); badge(); b.disabled = true; aviso(prev ? "Volví a la campaña anterior" : "Campaña deshecha"); } }] };
+  }
+  const respuestas = {
+    saludo: () => ({ html: `<p>¡Hola! Estoy conectado a la cartera de <b>${esc(C.corte)}</b> (${ent(C.n)} clientes). Pregúntame lo que necesites o pídeme una acción.</p>${chips(EJ().slice(0, 4))}` }),
+    ayuda: () => ({ html: `<p>Esto es lo que puedo hacer con la cartera:</p><div class="cap4">${[["obj", "Consultar", EJ()[0], EJ()[1]], ["camp", "Ejecutar", EJ()[2], EJ()[5]], ["est", "Personalizar", EJ()[3], EJ()[4]], ["env", "Notificar", EJ()[6], "Avisa al equipo de los clientes prioritarios"]].map(([i, t, a, b]) => `<div><b>${ic(i)}${t}</b>${chips([a, b])}</div>`).join("")}</div>` }),
+    noEntendi: () => ({ html: `<p>No entendí del todo. Prueba con alguna de estas:</p>${chips(EJ().slice(0, 6))}` }),
+    cliente: i => { const f = claveDe(i); return { pasos: ["Busqué " + C.id(i)], html: `<div class="ccli"><div><b>${esc(C.id(i))}</b> <span class="et ${prio(i)}">${TXP[prio(i)]}</span></div><b class="gran num">${pct(C.p[i])}</b><span>Puesto ${ent(i + 1)} de ${ent(C.n)} · ${oferta(i)[0]} · ${CAN[canalDe(i)][0]}</span><span>${f.n}: <b>${f.v}</b></span></div>`, bot: [{ t: "Ver ficha", ic: "usr", p: 1, f: () => ficha(i) }, { t: "¿Por qué?", ic: "ayu", f: () => preguntar("¿Por qué " + C.id(i) + " tiene esa probabilidad?") }, { t: "WhatsApp", ic: "wsp", f: () => contactar("whatsapp", i) }] }; },
+    explicar: i => { const fs = factores(i).slice(0, 4); return { pasos: ["Leí las variables de " + C.id(i), "Calculé cuánto pesa cada una"], html: `<p><b>${esc(C.id(i))}</b> tiene <b>${pct(C.p[i])}</b> de probabilidad (puesto ${ent(i + 1)}). Lo que más influye:</p><ul class="fx">${fs.map(f => `<li class="${f.a > 0 ? "su" : "ba"}">${f.a > 0 ? "▲" : "▼"} <b>${f.n}</b> · ${f.v}<small>${f.a > 0 ? "sube" : "baja"} la probabilidad</small></li>`).join("")}</ul><p>Oferta sugerida: <b>${oferta(i)[0]}</b> por ${cnl(canalDe(i))}.</p>`, bot: [{ t: "Ver ficha", ic: "usr", p: 1, f: () => ficha(i) }] }; },
+    resumen: () => {
+      const alta = [...Array(C.a).keys()], z = ZN.map(k => [k, sumP(consulta({ zona: k }))]).sort((a, b) => b[1] - a[1])[0], c = S.camp && cuenta();
+      return { pasos: [`Revisé ${ent(C.n)} clientes`], html: `<p>Así está la cartera de <b>${esc(C.corte)}</b>:</p>${miniK([["Clientes", ent(C.n)], ["Créditos esperados", ent(C.total)], ["Prioridad alta", ent(C.a) + " clientes"], ["Concentración", pct(sumP(alta) / C.total) + " de los créditos", 1]])}<p>La zona con más créditos esperados es <b>${z[0]}</b> (${ent(z[1])}).${c ? ` La campaña va en <b>${pct(c.g / c.n)}</b> gestionado, con <b>${ent(c.a)}</b> aceptados.` : " Aún no hay campaña activa."}</p>`,
+        bot: [botCamp(alta), { t: "Ver oportunidades", ic: "obj", f: () => aOport({ pr: "alta" }) }] };
+    },
+    responsable: () => ({ html: `<p>PREVIA solo ordena a quién contactar: <b>no aprueba ni rechaza créditos</b>. El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación, y los datos no salen de este equipo.</p>` }),
+    modelo: () => ({ html: `<p>El modelo final combina 8 modelos de árboles y una red neuronal, más una regla para clientes con ingreso nuevo. Medido en agosto con clientes que no vio: <b>AUC ${MT.auc.toFixed(3)}</b>, y contactando al 10 % de arriba, <b>${Math.round(T10[1] * 100)} de cada 100</b> contactos terminan en crédito (al azar, ${Math.round(MT.tasa * 100)}).</p>`, bot: [{ t: "Ver Modelo en Resultados", ic: "res", f: () => { RS.tab = S.rtab = "modelo"; go("resultados"); } }] })
+  };
+  function rConsulta(q) {
+    const f = q.f, l = consulta(f), d = descF(f), pasos = [`Consulté ${ent(C.n)} clientes`, d && "Filtré: " + d, `${ent(l.length)} cumplen`].filter(Boolean);
+    if (!l.length) return { pasos, html: `<p>No encontré clientes${deF(f)}. Prueba con un umbral más bajo.</p>` };
+    if (q.dim) {
+      const w = { t: q.tipo && q.tipo !== "kpi" ? q.tipo : "barras", met: q.met || "creditos", dim: q.dim, f: { ...f } }, r = calcW(w), M = METS[w.met], top = r.v.slice().sort((a, b) => b.y - a.y)[0];
+      return { pasos, w, html: `<p><b>${esc(tituloW(w))}</b>. ${cap(DIMS[q.dim].n)} con el valor más alto: <b>${esc(top.n)}</b> (${M.fm(top.y)}).</p>`,
+        bot: [{ t: "Agregar a Mi panel", ic: "mas", p: 1, f: b => { S.panel.push({ ...w, f: { ...w.f } }); guardar(); b.disabled = true; aviso("Agregado a Mi panel"); } }, { t: "Ver en Mi panel", ic: "est", f: () => { RS.tab = S.rtab = "panel"; go("resultados"); } }] };
+    }
+    const n0 = q.n0, extra = [...new Set((f.conds || []).map(c => c.c).filter(c => c !== "p"))];
+    if (q.met && q.met !== "clientes" && !q.n && !/(lista|top|muestra|muestrame|quienes|cuales son|dame|mejores)/.test(n0)) {
+      const M = METS[q.met];
+      return { pasos, html: `<p>${M.n}${d ? " de los clientes con " + d : " de la cartera"}:</p><b class="gran num">${M.fm(M.f(l))}</b><p class="sua">Sobre ${u1(l.length, "cliente", "clientes")}.</p>`, bot: [botCamp(l), botExp(l)] };
+    }
+    const s = sumP(l);
+    if (/cuant|numero de|cantidad|hay /.test(n0) && !q.n) {
+      return { pasos, html: `<p>Hay <b>${u1(l.length, "cliente", "clientes")}</b>${deF(f)} (${pct(l.length / C.n, 1)} de la cartera). Se esperan <b>${ent(s)}</b> créditos: <b>${pct(s / l.length)}</b> de éxito por contacto.</p>${tablaCli(l.slice(0, 5), extra)}${l.length > 5 ? `<p class="sua">Los 5 primeros de ${ent(l.length)}.</p>` : ""}`,
+        bot: [botCamp(l), botExp(l), { t: "Ver en la lista", ic: "obj", f: () => aOport(f) }] };
+    }
+    const N = Math.max(1, q.n || 10), v = l.slice(0, N);
+    return { pasos, html: `<p>${v.length < N ? "Solo hay" : "Estos son"} <b>${u1(v.length, "cliente", "clientes")}</b>${deF(f)}, de mayor a menor probabilidad:</p>${tablaCli(v.slice(0, 15), extra)}${v.length > 15 ? `<p class="sua">Mostrando 15 de ${ent(v.length)}: exporta para ver todos.</p>` : ""}`, bot: [botCamp(v), botExp(v)] };
+  }
+  function rSimular(q) {
+    const canal = q.canal || S.canal; S.canal = canal; guardar();
+    const s = { n: C.n, T: C.total, cr: x => C.ac[Math.round(C.n * x / 100)] }, opt = q.share ?? q.suelto ?? null, x = opt ?? optimo(s), r = calc(s, x);
+    return { pasos: [`Simulé ${cnl(canal)} con ${ent(C.n)} clientes`, opt == null ? "Busqué el punto de mayor ganancia" : "Contactando al " + x + " %"],
+      html: `<p>${opt == null ? "Lo que más gana es contactar" : "Contactando"} al <b>${x % 1 ? x.toFixed(1) : x} %</b> (${u1(r.n, "cliente", "clientes")}) por ${cnl(canal)}:</p>${miniK([["Créditos esperados", ent(r.cr)], ["Éxito por contacto", pct(r.ex)], ["Al azar", sol(r.ga)], ["Ganancia", sol(r.g), 1]])}`,
+      bot: [{ t: "Abrir en Simular", ic: "aju", p: 1, f: () => { S.q = x; S.ver = "ganancia"; S.modo = "mes"; guardar(); tab = "simular"; go("campanas"); } }, botCamp([...Array(r.n).keys()], canal)] };
+  }
+  function rNotificar(q) {
+    const n0 = q.n0, para = /gerente|jef[ea]|supervisor|gerencia|director/.test(n0) ? "gerente" : /\bclientes?\b/.test(n0) && !/equipo|asesor/.test(n0) ? "clientes" : "equipo";
+    let pl = PL[para][0][0];
+    if (para === "gerente" && (!S.camp || /impacto|mes|cartera|oportunidad/.test(n0))) pl = "impacto";
+    if (para === "equipo" && (!S.camp || /prioritari|alta|mejores/.test(n0))) pl = "prioritarios";
+    if (para === "clientes" && !S.camp) return { html: "<p>Para escribir a los clientes primero necesito una campaña.</p>", bot: [{ t: "Crear con los 200 mejores", ic: "camp", p: 1, f: () => preguntarAccion(() => rHacerCamp([...Array(Math.min(200, C.n)).keys()], S.canal, "los 200 mejores")) }] };
+    const canal = q.canal === "whatsapp" ? "whatsapp" : /outlook/.test(n0) ? "outlook" : "gmail", D = destinatarios(para, pl);
+    if (!D.length) return { html: `<p>No hay a quién enviarlo. Agrega personas en Notificaciones › Equipo.</p>`, bot: [{ t: "Abrir Equipo", ic: "usr", f: () => { NT.tab = "equipo"; go("notificaciones"); } }] };
+    const d = D[0], cuerpo = esc(d.cuerpo.split("\n").slice(0, 9).join("\n"));
+    return { pasos: [`Armé ${u1(D.length, "mensaje", "mensajes")} · ${PL[para].find(x => x[0] === pl)[1].toLowerCase()}`],
+      html: `<p>Preparé ${u1(D.length, "mensaje", "mensajes")} por <b>${CNL[canal][0]}</b> para ${D.slice(0, 4).map(x => "<b>" + esc(x.n) + "</b>").join(", ")}${D.length > 4 ? " y " + ent(D.length - 4) + " más" : ""}.</p><div class="mail"><small>${esc(d.asunto)}</small><pre>${cuerpo}${d.cuerpo.split("\n").length > 9 ? "\n…" : ""}</pre></div>`,
+      bot: [{ t: "Enviar a " + d.n.split(" ")[0], ic: "env", p: 1, f: b => { if (enviarUno(d, canal)) { NT.hechos.add(para + pl + d.k); b.disabled = true; } } }, { t: D.length > 1 ? "Revisar y enviar todos" : "Editar antes de enviar", ic: "bell", f: () => { NT.canal = canal; irNotif(para, pl); } }] };
+  }
+  function rCrearW(q) {
+    const w = widgetDe(q); if (!w) return { html: `<p>¿Qué quieres medir? Por ejemplo:</p>${chips(EJW.slice(0, 4))}` };
+    S.panel.push(w); guardar();
+    return { pasos: ["Entendí: " + tituloW(w), "Lo agregué a Mi panel"], w, html: `<p>Listo, agregué <b>${esc(tituloW(w))}</b> a tu panel. Se actualiza solo con la cartera.</p>`,
+      bot: [{ t: "Ver en Mi panel", ic: "est", p: 1, f: () => { RS.tab = S.rtab = "panel"; go("resultados"); } }, ...(w.dim ? TIPOS.filter(x => x[0] !== w.t && x[0] !== "tabla").slice(0, 2).map(([k, t]) => ({ t: "Cambiar a " + t.toLowerCase(), ic: "res", f: () => preguntar(`Cambia el último gráfico a ${t.toLowerCase()}`) })) : [])] };
+  }
+  function rEditarW(q) {
+    const m = q.n0.match(/grafic\w* (\d+)/), k = m ? +m[1] - 1 : S.panel.length - 1, w = S.panel[k];
+    if (!w) return { html: "<p>No encuentro ese gráfico en tu panel.</p>" };
+    if (!w.dim && q.tipo !== "kpi") return { html: "<p>Ese es un indicador sin grupos: no se puede ver como gráfico. Pídeme uno «por zona», «por prioridad»…</p>" };
+    w.t = q.tipo; guardar();
+    return { pasos: [`Cambié «${tituloW(w)}» a ${TIPOS.concat([["kpi", "indicador"]]).find(x => x[0] === q.tipo)[1].toLowerCase()}`], w, html: "<p>Hecho. Así queda:</p>", bot: [{ t: "Ver en Mi panel", ic: "est", p: 1, f: () => { RS.tab = S.rtab = "panel"; go("resultados"); } }] };
+  }
+  function rBorrarW(q) {
+    if (!S.panel.length) return { html: "<p>Tu panel ya está vacío.</p>" };
+    if (/todos|todo el panel|limpia/.test(q.n0)) { const n = S.panel.length; S.panel = []; guardar(); return { html: `<p>Quité ${u1(n, "gráfico", "gráficos")} de tu panel.</p>` }; }
+    const m = q.n0.match(/grafic\w* (\d+)/), k = m ? +m[1] - 1 : S.panel.length - 1, w = S.panel[k];
+    if (!w) return { html: "<p>No encuentro ese gráfico en tu panel.</p>" };
+    S.panel.splice(k, 1); guardar(); return { html: `<p>Quité <b>${esc(tituloW(w))}</b> de tu panel.</p>` };
+  }
+  function responder(t0) {
+    const q = entender(t0), n0 = q.n0, tiene = re => re.test(n0);
+    if (/^(hola|buenas|hey|buen dia|que tal)\b/.test(n0) && n0.length < 25) return respuestas.saludo();
+    if (tiene(/\bayuda\b|que (puedes|sabes) hacer|como funcionas|que haces|ejemplos/)) return respuestas.ayuda();
+    if (tiene(/\b(cambia|cambialo|cambiala|convierte|pasa|ponlo|ponla|hazlo|hazla|muestralo|muestrala)\b/) && q.tipo && !q.dim && S.panel.length) return rEditarW(q);
+    if (tiene(/\b(elimina|borra|quita|limpia|saca)/) && tiene(/grafic|indicador|panel|ultimo|todos/)) return rBorrarW(q);
+    if (tiene(/grafic|chart|dashboard|tablero|indicador|\bkpi\b|visualiza|\bdona\b|torta|pastel|barras|\bpanel\b/) && !tiene(/campana/)) return rCrearW(q);
+    if (tiene(/notifica|envia|enviar|envie|manda|mandar|avisa|avisar|avisale|comunica|informa/)) return rNotificar(q);
+    if (tiene(/simula\w* (las |los )?(respuestas|resultados)/)) { if (!S.camp) return { html: "<p>Aún no hay campaña.</p>" }; const n = simularResp(); return { pasos: [n ? `Simulé ${u1(n, "respuesta", "respuestas")}` : "Nada pendiente"], html: `<p>${n ? "Listo. " : ""}${u1(cuenta().a, "cliente aceptó", "clientes aceptaron")} de ${ent(cuenta().n)}.</p>`, bot: [{ t: "Ver campaña", ic: "pla", p: 1, f: () => { J.ver = "hechos"; irEjecutar(); } }] }; }
+    if (tiene(/campana/) && tiene(/como va|estado|avance|progreso|status|resultado/) && !tiene(/\b(crea|arma|lanza)/)) {
+      if (!S.camp) return { html: "<p>Aún no hay campaña activa.</p>", bot: [botCamp([...Array(Math.min(200, C.n)).keys()])] };
+      const c = cuenta(), s = S.camp.p.reduce((a, b) => a + b, 0);
+      return { pasos: ["Revisé la campaña"], html: `<p>Campaña por <b>${cnl(S.camp.canal)}</b>: <b>${pct(c.g / c.n)}</b> gestionado.</p>${miniK([["Clientes", ent(c.n)], ["Gestionados", ent(c.g)], ["Aceptaron", ent(c.a), 1], ["Esperados", ent(s * S.sup.cierre / 100)]])}`, bot: [{ t: "Ver campaña", ic: "pla", p: 1, f: () => irEjecutar() }, { t: "Resumen al gerente", ic: "env", f: () => preguntar("Envía el resumen de la campaña al gerente") }] };
+    }
+    if (tiene(/campana/) && tiene(/\b(crea|crear|creame|arma|armar|lanza|lanzar|genera|haz|hacer|inicia|nueva|prepara|empieza|programa|monta)/)) {
+      let l = consulta(q.f); const N = q.n || (q.share ? Math.round(C.n * q.share / 100) : hayFiltro(q.f) ? 0 : 200);
+      if (N) l = l.slice(0, N); if (!l.length) return { html: `<p>No encontré clientes${deF(q.f)}.</p>` };
+      return rHacerCamp(l, q.canal || S.canal, [descF(q.f), N && hayFiltro(q.f) ? "los " + ent(l.length) + " mejores" : !hayFiltro(q.f) ? "los " + ent(l.length) + " mejores" : ""].filter(Boolean).join(" · "));
+    }
+    if (tiene(/exporta|descarga|\bcsv\b|excel/)) { let l = consulta(q.f); if (q.n) l = l.slice(0, q.n); if (!l.length) return { html: `<p>No encontré clientes${deF(q.f)}.</p>` }; exportar(l, "previa_agente.csv"); return { pasos: [`Filtré ${ent(l.length)} clientes`, "Generé el CSV"], html: `<p>Descargué <b>${u1(l.length, "cliente", "clientes")}</b>${deF(q.f)} en CSV.</p>` }; }
+    if (tiene(/simula|optimo|cuanto (gano|ganaria|ganamos|ganariamos)|cuantos (debo|deberia|conviene|tengo que) (llamar|contactar|visitar)|conviene|rentable|ganar mas/)) return rSimular(q);
+    if (tiene(/\b(filtra|abre|abrir|ir a|llevame|ve a)\b/) && tiene(/oportunidades|lista|filtr/)) { aOport(q.f); return { html: `<p>Abrí Oportunidades${deF(q.f)}.</p>` }; }
+    if (q.id != null) return tiene(/por que|explica|razon|motivo|factor/) ? respuestas.explicar(q.id) : respuestas.cliente(q.id);
+    if (tiene(/responsable|sesgo|genero|privacidad|etic|discrimin/)) return respuestas.responsable();
+    if (tiene(/\bmodelo\b|\bauc\b|algoritmo|como predice|precision|que tan bueno/)) return respuestas.modelo();
+    if (tiene(/resumen|panorama|como (esta|estamos|va)|estado de la cartera|situacion/) && !q.dim && !hayFiltro(q.f)) return respuestas.resumen();
+    if (q.dim || hayFiltro(q.f) || q.met || q.n || tiene(/cuant|cual|quien|lista|muestra|dame|\btop\b|promedio|total|suma|mejores|clientes/)) return rConsulta(q);
+    return respuestas.noEntendi();
+  }
+
+  function burbuja(m, k) {
+    const d = document.createElement("div"); d.className = "msg " + (m.yo ? "yo" : "ag");
+    if (m.yo) { d.innerHTML = `<div class="bu">${esc(m.t)}</div>`; return d; }
+    d.innerHTML = `${avatar()}<div class="bu">${m.pasos ? `<div class="pasos">${m.pasos.map((p, j) => `<span style="animation-delay:${j * 120}ms">${ic("ok")}${esc(p)}</span>`).join("")}</div>` : ""}${m.html}${m.w ? `<div class="mg" data-m="${k}"></div>` : ""}${m.bot ? `<div class="fila acc2">${m.bot.map((b, j) => `<button class="b ch${b.p ? " p" : ""}" data-b="${j}">${b.ic ? ic(b.ic) : ""}${esc(b.t)}</button>`).join("")}</div>` : ""}</div>`;
+    $$("[data-b]", d).forEach(b => b.onclick = () => m.bot[+b.dataset.b].f(b));
+    $$("[data-i]", d).forEach(b => b.onclick = () => ficha(+b.dataset.i));
+    $$("[data-q]", d).forEach(b => b.onclick = () => preguntar(b.dataset.q));
+    return d;
+  }
+  function agregar(m) {
+    const box = $("#msgs"); if (!box) return;
+    const k = AG.msgs.indexOf(m), d = burbuja(m, k); box.appendChild(d); if (m.w) dibW($(".mg", d), m.w);
+    box.scrollTop = box.scrollHeight;
+  }
+  function escribiendo(si) {
+    const box = $("#msgs"); if (!box) return; const e = $("#esc", box);
+    if (si && !e) { box.insertAdjacentHTML("beforeend", `<div class="msg ag" id="esc">${avatar()}<div class="bu puntos"><i></i><i></i><i></i></div></div>`); box.scrollTop = box.scrollHeight; } else if (!si && e) e.remove();
+  }
+  let ocupado = false;
+  function preguntar(t) {
+    t = String(t || "").trim(); if (!t || ocupado) return;
+    if (ruta() !== "agente") { AG.pend = t; go("agente"); return; }
+    AG.hist.push(t); AG.h = -1; const m = { yo: true, t }; AG.msgs.push(m); agregar(m);
+    const inp = $("#pq"); if (inp) inp.value = "";
+    preguntarAccion(() => responder(t));
+  }
+  function preguntarAccion(fn) {
+    ocupado = true; escribiendo(true);
+    setTimeout(() => {
+      let r; try { r = fn() || respuestas.noEntendi(); } catch (e) { r = { html: "<p>Algo falló al procesar eso. Prueba con otras palabras.</p>" }; }
+      ocupado = false; escribiendo(false); AG.msgs.push(r); agregar(r); if (ruta() === "agente") { const i = $("#pq"); if (i && innerWidth > 860) i.focus({ preventScroll: true }); }
+    }, 420);
+  }
+  function vAgente(v) {
+    v.innerHTML = `<div class="cab"><div><h1>Agente</h1></div><span class="et vivo">${ic("dad")}Conectado a la cartera · ${ent(C.n)} clientes</span></div>
+      <div class="ag"><div class="tarj chat"><div id="msgs" aria-live="polite"></div><form id="fq" class="pregunta"><input id="pq" autocomplete="off" placeholder="Pregunta o pide una acción…" aria-label="Mensaje al agente"><button class="b p" aria-label="Enviar">${ic("env")}</button></form></div>
+      <aside class="tarj puede"><h2>Puedo</h2>${[["obj", "Consultar la cartera", EJ()[0]], ["camp", "Crear y simular campañas", EJ()[2]], ["est", "Armar tus gráficos", EJ()[4]], ["env", "Avisar al equipo y al gerente", EJ()[6]], ["usr", "Explicar a un cliente", EJ()[7]]].map(([i, t, e]) => `<button class="pu" data-q="${esc(e)}"><span class="ai">${ic(i)}</span><span><b>${t}</b><small>${esc(e)}</small></span></button>`).join("")}</aside></div>`;
+    const box = $("#msgs");
+    if (!AG.msgs.length) AG.msgs.push({ html: `<p>Hola, soy el agente de PREVIA. Tengo acceso a los <b>${ent(C.n)}</b> clientes del corte <b>${esc(C.corte)}</b>: puedo consultarlos, crear campañas, armar gráficos y enviar avisos.</p>${chips(EJ().slice(0, 4))}` });
+    AG.msgs.forEach(m => box.appendChild(burbuja(m, AG.msgs.indexOf(m)))); box.scrollTop = box.scrollHeight;
+    $$(".puede [data-q]", v).forEach(b => b.onclick = () => preguntar(b.dataset.q));
+    const inp = $("#pq");
+    $("#fq").onsubmit = e => { e.preventDefault(); preguntar(inp.value); };
+    inp.onkeydown = e => {
+      if (!AG.hist.length || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return; e.preventDefault();
+      AG.h = e.key === "ArrowUp" ? (AG.h < 0 ? AG.hist.length - 1 : Math.max(0, AG.h - 1)) : AG.h < 0 ? -1 : AG.h + 1;
+      if (AG.h >= AG.hist.length) AG.h = -1; inp.value = AG.h < 0 ? "" : AG.hist[AG.h];
+    };
+    v.redib = () => $$(".mg", box).forEach(e => dibW(e, AG.msgs[+e.dataset.m].w));
     v.redib();
+    if (AG.pend) { const t = AG.pend; AG.pend = null; preguntar(t); } else if (innerWidth > 860) inp.focus({ preventScroll: true });
   }
 
   /* ---------- bienvenida ---------- */
@@ -532,14 +1065,14 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
   const finIntro = () => { $("#intro").hidden = true; $("#vista").inert = $("#lado").inert = false; S.visto = true; guardar(); };
 
   /* ---------- navegación ---------- */
-  const RUT = { oportunidades: ["Oportunidades", "obj", vOportunidades], campanas: ["Campañas", "camp", vCampanas], resultados: ["Resultados", "res", vResultados] };
+  const RUT = { oportunidades: ["Oportunidades", "obj", vOportunidades], campanas: ["Campañas", "camp", vCampanas], resultados: ["Resultados", "res", vResultados], notificaciones: ["Notificaciones", "bell", vNotificaciones], agente: ["Agente", "bot", vAgente] };
   const ruta = () => { const h = location.hash.slice(1); return RUT[h] ? h : "oportunidades"; };
   let antes = null;
   function pintar() {
     parar(); G.ocultar(); const r = ruta(), v = $("#vista"); $$("#nav a").forEach(a => a.dataset.k === r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    v.redib = null; RUT[r][2](v); document.title = RUT[r][0] + " · PREVIA"; $("#flota").hidden = r !== "oportunidades" || !F.sel.size; if (antes !== r) { scrollTo(0, 0); v.classList.remove("ent"); void v.offsetWidth; v.classList.add("ent"); } antes = r;
+    v.redib = null; RUT[r][2](v); document.title = RUT[r][0] + " · PREVIA"; $("#flota").hidden = r !== "oportunidades" || !F.sel.size; badge(); if (antes !== r) { scrollTo(0, 0); v.classList.remove("ent"); void v.offsetWidth; v.classList.add("ent"); } antes = r;
   }
-  $("#nav").innerHTML = Object.entries(RUT).map(([k, r]) => `<a href="#${k}" data-k="${k}" title="${r[0]}">${ic(r[1])}<span class="tx">${r[0]}</span></a>`).join("");
+  $("#nav").innerHTML = Object.entries(RUT).map(([k, r]) => `<a href="#${k}" data-k="${k}" title="${r[0]}">${ic(r[1])}<span class="tx">${r[0]}</span>${k === "notificaciones" ? '<b class="bdg" id="bdg" hidden></b>' : ""}</a>`).join("");
   $("#b-intro").innerHTML = ic("ayu") + '<span class="tx">Introducción</span>'; $("#b-intro").setAttribute("aria-label", "Introducción");
   $("#b-plegar").innerHTML = ic("ple") + '<span class="tx">Contraer</span>'; $("#b-plegar").setAttribute("aria-label", "Contraer o expandir el menú");
   const plegar = () => { document.body.classList.toggle("plegado", !!S.ple); $("#b-plegar").setAttribute("aria-expanded", !S.ple); };
@@ -556,5 +1089,5 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
   });
   let anc = 0; new ResizeObserver(() => { const v = $("#vista"), w = v.clientWidth; if (w === anc) return; const pri = !anc; anc = w; if (!pri && v.redib) v.redib(); }).observe($("#vista"));
   plegar(); inicial(); pintar(); if (!S.visto) intro(0);
-  window.APP = { get C() { return C; }, S, MO };   // solo para las pruebas automáticas
+  window.APP = { get C() { return C; }, S, MO, entender, consulta, zonaDe, oferta: i => oferta(i)[0], AG };   // solo para las pruebas automáticas
 })();
