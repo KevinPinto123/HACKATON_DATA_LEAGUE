@@ -55,14 +55,13 @@ def g_cv():
 
 
 def g_finales():
-    """Las 3 finales en el ranking privado (puntos: la diferencia es pequeña, el eje no empieza en 0)."""
+    """Las 3 finales en el tablero privado de Kaggle (puntos: la diferencia es pequeña, el eje no empieza en 0)."""
     d = [("Árboles + regla", "sub09", 0.733152, GR), ("Árboles + red 40 % + regla", "sub12", 0.733736, "#34C393"), ("Árboles + red 30 % + regla", "sub11", 0.733746, V)]
     W, H, l, r = 720, 250, 250, 70
-    x = lambda v: l + (W - l - r) * (v - 0.7328) / (0.7348 - 0.7328)
+    x = lambda v: l + (W - l - r) * (v - 0.7328) / (0.7342 - 0.7328)
     s = ""
     for v in (0.733, 0.734):
         s += f'<line x1="{x(v)}" x2="{x(v)}" y1="20" y2="{H-40}" stroke="#EDF1F4"/><text x="{x(v)}" y="{H-14}" text-anchor="middle">{v:.3f}</text>'
-    s += f'<line x1="{x(0.734547)}" x2="{x(0.734547)}" y1="14" y2="{H-40}" stroke="{TX}" stroke-dasharray="4 5"/><text x="{x(0.734547)}" y="12" text-anchor="middle" class="f">#1 · 0.7345</text>'
     for i, (n, sub, v, c) in enumerate(d):
         yy = 52 + i * 60; mejor = i == 2
         s += (f'<g><title>{sub}: {v:.6f}</title><text x="{l-18}" y="{yy+5}" text-anchor="end" class="{"f" if mejor else ""}">{n}</text>'
@@ -86,7 +85,7 @@ S.append(("hook", f"""
     <p class="antes">Hoy, llamando al azar: <b>1 de cada 5</b> llamadas termina en crédito.</p>
     <h1>Con PREVIA, casi <em>1 de cada 2</em>.</h1>
     <p class="lead">PREVIA le dice al banco a quién llamar primero, por qué canal y cuánto va a ganar. <small>Llamando al 10 % de clientes con mayor probabilidad: 48 % de éxito frente a 19 %, medido en agosto real.</small></p>
-    <div class="chips"><span><b>#4</b> de Kaggle (privado) · AUC 0.734</span><span><b>2.5×</b> más éxito que llamar al azar</span></div>
+    <div class="chips"><span><b>AUC 0.734</b> en Kaggle (privado)</span><span><b>2.5×</b> más éxito que llamar al azar</span></div>
     <p class="eq">Equipo Wiskiti · Data League 2026</p>
   </div>
   <div class="der">{marco(img("oportunidades"), "incl")}<p class="cap">Captura real de PREVIA · demo con clientes ficticios</p></div>
@@ -146,12 +145,12 @@ S.append(("modelo", """
 <div class="pesa"><b>Lo que más pesa:</b><span>entidades con deuda de consumo</span><span>uso de tarjetas</span><span>créditos previos del cliente</span><span>cambios de deuda mes a mes</span></div>""", "Super breve. Si el jurado pide detalle: 3 semillas por modelo, mezcla en escala logit, red tipo TabM con 8 tramos por variable. Con red al 30 % o al 40 % el resultado es prácticamente el mismo (0.73375 vs 0.73374). Hipótesis de la regla: el banco actualiza el ingreso al evaluar un crédito (no confirmada). En producción bastaría un CatBoost (0.728). 50 s."))
 
 S.append(("resultado", f"""
-<p class="kick">Resultado · criterio 2</p><h2>De la línea base al #4 de Kaggle</h2>
+<p class="kick">Resultado · criterio 2</p><h2>De la línea base a 0.734 de AUC</h2>
 <div class="dos">
   <div class="tarj"><h3>Cada paso sumó (AUC de nuestra validación)</h3>{marco(img("g_auc", 1300), "plano")}
     <p class="pie">Línea base: un LightGBM simple, 0.722 → modelo final, 0.731. Un modelo al azar daría 0.50.</p></div>
-  <div class="tarj"><h3>Nuestras 3 finales en el ranking privado</h3>{g_finales()}
-    <div class="mejor"><b>★ La mejor: árboles + red neuronal al 30 % + regla (0.7337, puesto #4).</b> La red aportó <b>+0.0006</b> sobre la versión sin red porque se equivoca distinto que los árboles. Con 30 % o 40 % de red da casi igual. Quedamos a 0.0008 del primero.</div></div>
+  <div class="tarj"><h3>Nuestras 3 finales en Kaggle (privado)</h3>{g_finales()}
+    <div class="mejor"><b>★ La mejor: árboles + red neuronal al 30 % + regla (0.7337).</b> La red aportó <b>+0.0006</b> sobre la versión sin red porque se equivoca distinto que los árboles. Con 30 % o 40 % de red da casi igual.</div></div>
 </div>""", "Mostrar que no fue suerte: cada paso medido y la mejor final se explica por la red neuronal. Las tres finales tienen código reproducible. 45 s."))
 
 S.append(("previa", f"""

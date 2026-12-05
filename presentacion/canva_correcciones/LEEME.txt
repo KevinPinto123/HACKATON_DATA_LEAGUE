@@ -1,0 +1,4 @@
+Imágenes para reemplazar los gráficos del pitch en Canva (fondo transparente, para la tarjeta oscura):
+- p11_tasa_por_corte.png   -> página 11 (tasa de desembolso por corte)
+- p14_auc_paso_a_paso.png  -> página 14 (cuánto suma cada paso al AUC)
+- p16_exito_por_llamada.png -> página 16 (éxito por llamada: 10 % superior vs al azar)

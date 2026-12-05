@@ -7,7 +7,7 @@ Modelo que estima la probabilidad de que cada cliente reciba un desembolso de **
 - **Métrica del reto: ROC-AUC** sobre la etiqueta oculta de octubre (la calcula Kaggle).
 - **Puntaje en el ranking privado: 0.733746 (puesto 4)**, del envío `subs/sub11_nn.csv` (árboles + red neuronal al 30 % + regla de ingreso). Público: 0.728819.
 - Nuestras 3 finales marcadas en Kaggle (el ranking toma la mejor): `sub11_nn` 0.733746 · `sub12_nn_p40` (red al 40 %) 0.733736 · `sub09_m1v4cc_regla` (sin red) 0.733152.
-- Validación propia (agosto, 3 folds por cliente): 0.7307.
+- Validación propia (agosto, 3 folds por cliente): 0.7306 con red al 30 % (0.7307 con red al 40 %).
 - El código genera `subs/final_nn.csv` y `subs/final_nn_p40.csv`, **idénticos fila por fila** a `sub11_nn.csv` y `sub12_nn_p40.csv` (diferencia máxima 0.0 en las 68,248 filas; se comprueba en `notebooks/02_comprobacion_envio_final.ipynb`). La red corre en CPU y en otra computadora puede variar en los últimos decimales (no en el orden de la lista).
 
 ## Estructura del repositorio
