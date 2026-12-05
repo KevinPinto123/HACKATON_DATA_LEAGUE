@@ -16,6 +16,16 @@ python previa/preparar_datos.py       # métricas de agosto, clientes reales y f
 python previa/construir.py            # arma los dos HTML
 ```
 
+## Acceso de demostración
+
+`construir.py` lee `PREVIA_USUARIO` y `PREVIA_CLAVE` (variables de entorno) y guarda solo un hash en el HTML; la clave no está en el repo.
+Sin esas variables la app se arma sin ingreso. Es una puerta en el navegador, **no seguridad real**: los datos van dentro del mismo HTML.
+
+```
+PREVIA_USUARIO=... PREVIA_CLAVE=... python previa/construir.py
+PREVIA_USUARIO=... PREVIA_CLAVE=... node previa/probar_acceso.js   # entrar, salir, clave errada, acceso directo
+```
+
 ## Probar
 
 ```
