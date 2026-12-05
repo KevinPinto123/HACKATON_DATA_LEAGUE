@@ -187,10 +187,10 @@ S.append(("impacto", f"""
 S.append(("cierre", f"""
 <p class="kick">Escalable y responsable</p><h2>Listo para usarse cada mes</h2>
 <div class="fin">
-  <div class="tarj">{marco(img("mes_nuevo", 1500))}<p class="pie"><b>Actualizar mes:</b> sube el corte nuevo y lo calcula en el navegador, sin servidor (68,248 clientes en ~2 s).</p></div>
+  <div class="tarj">{marco(img("mes_nuevo", 1500))}<p class="pie"><b>Actualizar mes:</b> sube el corte nuevo y lo calcula en el navegador, sin servidor (68,248 clientes en ~2 s), con un modelo ligero de 20 variables (AUC 0.718), no con el ensamble final de 0.7337.</p></div>
   <div class="col">
     <div class="tarj"><h3>Integración con el banco</h3><div class="flujo"><span>Core + RCC</span><span class="y">PREVIA</span><span>App del asesor</span><span>CRM</span></div><p class="chico">Corte mensual → lista priorizada → contacto → registro. Reentrenar cada mes con un comando.</p></div>
-    <div class="tarj"><h3>Uso responsable</h3><ul class="check chico"><li>Solo ordena contactos: <b>no aprueba ni rechaza créditos</b>.</li><li>Sesgo medido: en el top 30 % entra el 31 % de las mujeres y el 29 % de los hombres.</li><li>El cálculo en vivo no usa género, edad ni estado civil. Los datos no salen del banco.</li><li>Código reproducible de punta a punta. Usamos IA como apoyo, y lo declaramos.</li></ul></div>
+    <div class="tarj"><h3>Uso responsable</h3><ul class="check chico"><li>Solo ordena contactos: <b>no aprueba ni rechaza créditos</b>.</li><li>Sesgo medido en el modelo final (sin la regla de ingreso): en el top 30 % entra el 31 % de las mujeres y el 29 % de los hombres.</li><li>El cálculo en vivo (modelo ligero) no usa género, edad ni estado civil; el modelo final sí los usa. Los datos se calculan en el equipo y solo sale lo que el asesor decide enviar por Gmail, Outlook o WhatsApp.</li><li>Código reproducible de punta a punta. Usamos IA como apoyo, y lo declaramos.</li></ul></div>
   </div>
 </div>
 <div class="remate">Llamando a <b>3 de cada 10</b> clientes, el banco capta <b>más de la mitad</b> de los créditos. Siguiente paso: un piloto de un mes con grupo de control.</div>""",
