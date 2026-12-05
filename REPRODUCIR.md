@@ -7,7 +7,18 @@
 - La data viene en `data/reto1_datos.zip`. Si faltan los CSV, `run_all.py` la extrae sola en
   `data-league-2026-reto-1-anticipa-quien-tomara-un-credito/`, que queda al lado de `src/`.
 
-## Un solo comando
+## Modelo final (el que quedó #4 en el ranking privado)
+
+```
+pip install -r requirements.txt torch
+python src_m1v4/reproducir_final.py   # -> subs/final_nn_p40.csv
+```
+
+8 modelos de árboles (60 %) + red neuronal (40 %) + regla de ingreso. CV propia 0.7307, público 0.728921, privado 0.733736.
+La red usa CPU y puede variar en los últimos decimales entre computadoras. La app PREVIA se construye con los pasos de
+[previa/README.md](previa/README.md).
+
+## Versión anterior (sub06) en un solo comando
 
 ```
 cd src

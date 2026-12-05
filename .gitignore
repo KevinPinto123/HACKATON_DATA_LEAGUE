@@ -11,3 +11,8 @@ __pycache__/
 catboost_info/
 bases/bases.txt
 .vscode/
+# PREVIA: nada con la cartera real ni casos de prueba con filas reales
+previa/local/
+previa/datos/clientes_real.js
+previa/datos/prueba_motor.json
+.vercel

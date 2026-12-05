@@ -529,3 +529,11 @@ Reproducir desde `src_m1v4/`: `python run_all.py v4`, `python final_catd4.py`, `
   con `python nn_final.py 0.4` al final.
 
 **Finales (4 dic, 5:55 p.m.):** sub12_nn_p40, sub11_nn y sub09_m1v4cc_regla.
+
+### 7.13 Resultado privado y MVP (4 dic, noche)
+
+- **Ranking privado: #4 con 0.733746** (#1 0.734547). Por envío: sub13 0.733775, sub11 0.733746, sub12 0.733736, sub10 0.733164, sub09 0.733152, sub08 0.732457.
+- Modelo final en agosto (68,514 clientes no vistos, tasa 19.4 %): top 10 % = 48.4 % de éxito y 25.0 % de los créditos; top 30 % = 36.0 % y **55.8 %**. Predicho y real casi iguales en los 10 grupos.
+- Sesgo (sin la regla de ingreso): en el top 30 % entra el 31.3 % de las mujeres y el 29.1 % de los hombres (tasa real 19.2 % y 19.5 %); mayores de 60: 18.8 % (tasa real 15.0 %).
+- **PREVIA**: [previa/README.md](previa/README.md). Demo con clientes ficticios: https://previa-demo.vercel.app. La versión con la cartera real (`previa/local/PREVIA.html`) no se publica ni se comparte.
+- Guía de Hillary: `python docs/hacer_guia.py`.

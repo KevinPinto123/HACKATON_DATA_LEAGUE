@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PREVIA</title>
+<link rel="icon" href="data:image/svg+xml,{{ICONO_URI}}">
+<style>{{CSS}}</style>
+</head>
+<body>
+<aside id="lado">
+  <div class="marca"><a href="#oportunidades" aria-label="PREVIA, inicio"><span class="logo">{{LOGO}}</span><span class="icono">{{ICONO}}</span></a></div>
+  <nav id="nav"></nav>
+  <div class="pie">
+    <button class="enlace" id="b-intro"></button>
+    <button class="enlace" id="b-plegar" aria-expanded="true"></button>
+  </div>
+</aside>
+<main id="vista" tabindex="-1"></main>
+<div id="velo" hidden></div>
+<section id="panel" role="dialog" aria-modal="true" aria-label="Ficha del cliente" hidden></section>
+<div id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida" hidden></div>
+<div id="flota" hidden></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<input type="file" id="archivo" accept=".csv,text/csv" hidden>
+{{SCRIPTS}}
+</body>
+</html>
