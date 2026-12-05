@@ -38,7 +38,7 @@
     sol: '<circle cx="12" cy="12" r="9"/><path d="M15 9.200c-.5-1.200-1.600-1.800-3-1.800-1.700 0-3 .9-3 2.300 0 3.200 6 1.600 6 4.800 0 1.400-1.300 2.300-3 2.300-1.500 0-2.700-.7-3.200-2M12 5.800v12.400"/>',
     rut: '<circle cx="6" cy="18.500" r="2"/><circle cx="18" cy="5.500" r="2"/><path d="M8 18.500h7.500a3.200 3.200 0 0 0 0-6.500h-7a3.200 3.200 0 0 1 0-6.500H16"/>',
     esc: '<path d="M12 3.500 5 6v5.500c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6l-7-2.500Z"/><path d="m9 12 2.200 2.200L15.200 10"/>',
-    mas: '<path d="M12 5v14M5 12h14"/>', dad: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>'
+    mas: '<path d="M12 5v14M5 12h14"/>', doc: '<path d="M7 3.500h7l4 4V20a.800.800 0 0 1-.800.800H7a.800.800 0 0 1-.800-.800V4.300A.800.800 0 0 1 7 3.500Z"/><path d="M14 3.500V8h4M9.500 12.500h5M9.500 16h5"/>', dad: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>'
   };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
   const CAN = { visita: ["Visita", "vis"], llamada: ["Llamada", "lla"], whatsapp: ["WhatsApp", "wsp"], correo: ["Correo", "cor"] };
@@ -121,12 +121,20 @@
     requestAnimationFrame(f); return () => { vivo = false; };
   }
   const rango = r => r.style.setProperty("--q", (r.value - r.min) / (r.max - r.min) * 100 + "%");
-  const kpi = (icn, e, v, s, h) => `<div class="tarj kpi${h ? " h" : ""}"><div class="e">${ic(icn)}${e}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`;
+  const FMT = { ent, pct: v => pct(v), x: v => v.toFixed(1) + "×", sol, auc: v => v.toFixed(3) }, PREV = new Map();
+  const kpi = (icn, e, v, s, h, tip) => `<div class="tarj kpi${h ? " h" : ""}"${tip ? ` data-tip="${esc(tip)}"` : ""}><div class="e">${ic(icn)}${e}${tip ? '<span class="nf" aria-hidden="true">?</span>' : ""}</div>${Array.isArray(v) ? `<div class="v num" data-n="${v[0]}" data-f="${v[1]}" data-k="${esc(e)}">${FMT[v[1]](v[0])}</div>` : `<div class="v num">${v}</div>`}<div class="s">${s}</div></div>`;
+  function animar(r) {   // las cifras suben desde su valor anterior; el texto de ayuda sale al pasar el mouse
+    $$(".v[data-n]", r).forEach(el => {
+      const k = el.dataset.k, b = +el.dataset.n, a = PREV.has(k) ? PREV.get(k) : 0, f = FMT[el.dataset.f]; PREV.set(k, b);
+      if (a !== b) anim(700, t => { if (el.isConnected) el.textContent = f(a + (b - a) * (1 - (1 - t) ** 3)); });
+    });
+    $$("[data-tip]", r).forEach(el => { el.onpointermove = e => G.tip(e, el.dataset.tip); el.onpointerleave = G.ocultar; });
+  }
   const marcar = (cont, b) => $$(cont + " button").forEach(c => c.setAttribute("aria-pressed", c === b));
   const pares = (id, ops, act) => `<div class="seg" id="${id}">${ops.map(([k, t, i]) => `<button data-k="${k}" aria-pressed="${k === act}">${i ? ic(i) : ""}${t}</button>`).join("")}</div>`;
 
   /* ================= 1. OPORTUNIDADES ================= */
-  const F = { pr: "todas", q: "", pmin: 0, ing: 0, deu: 0, ent: 1, cam: false, ab: false, ord: "p", as: false, pag: 0, sel: new Set(), idx: [] }, POR = 10;
+  const F = { pr: "alta", q: "", pmin: 0, ing: 0, deu: 0, ent: 1, cam: false, ab: false, ord: "p", as: false, pag: 0, sel: new Set(), idx: [] }, POR = 10;
   const VORD = { p: i => C.p[i], ing: i => V(i, "INGRESO"), deu: i => V(i, "SALCAP_TOT_RCC") };
   function filtrar() {
     const r = [], q = F.q.trim().toUpperCase(), d = F.pr === "media" ? C.a : F.pr === "baja" ? C.m : 0, h = F.pr === "alta" ? C.a : F.pr === "media" ? C.m : C.n;
@@ -149,7 +157,7 @@
     const des = (k, t, mx, st, mn = 0) => `<label class="c">${t} <output></output><input type="range" data-f="${k}" min="${mn}" max="${mx}" step="${st}" value="${F[k]}"></label>`;
     v.innerHTML = `<div class="cab"><div><h1>Oportunidades</h1><p class="sua">Corte ${esc(C.corte)}${C.vivo ? ' <span class="et media">Calculado en vivo</span>' : DEMO ? ' <span class="et sim">Clientes ficticios</span>' : ""}</p></div>
       ${C.vivo ? '<button class="b" id="volver">Volver al inicial</button>' : ""}<button class="b" id="subir">${ic("sub")}Actualizar mes</button><button class="b" id="exp">${ic("baj")}Exportar</button></div>
-      <div class="kpis">${kpi("cre", "Tomarán crédito", ent(C.total), `de <b>${ent(C.n)}</b> clientes`, 1)}${kpi("est", "Prioridad alta", ent(C.a), `<b>${pct(C.ac[C.a] / C.a)}</b> de éxito esperado`)}${kpi("obj", "Contactando al 30 %", pct(C.ac[C.m] / C.total), "de los créditos del mes")}${kpi("ray", "Mejor que al azar", (C.ac[C.a] / C.a / (C.total / C.n)).toFixed(1) + "×", "en prioridad alta")}</div>
+      <div class="vis-cab" id="vc"></div><div class="kpis" id="kv"></div>
       <div class="tarj"><div class="fila"><div class="busca">${ic("bus")}<input type="search" id="q" placeholder="Buscar cliente" aria-label="Buscar cliente" value="${esc(F.q)}"></div>
         ${pares("pr", ["todas", "alta", "media", "baja"].map(k => [k, TXP[k]]), F.pr)}<button class="b ch esp" id="bf" aria-expanded="${F.ab}" aria-controls="fil">${ic("fil")}<span></span></button></div>
       <div class="filtros${F.ab ? " ab" : ""}" id="fil"><div><div class="d">${des("pmin", "Probabilidad mínima", .9, .05)}${des("ing", "Ingreso mínimo", 10000, 250)}${des("deu", "Deuda mínima", 100000, 2500)}${des("ent", "Entidades con deuda", 6, 1, 1)}
@@ -190,8 +198,21 @@
       r.onclick = () => ficha(i); r.onkeydown = e => { if (e.key === "Enter" && e.target === r) ficha(i); };
     });
   }
+  function kpisVista() {   // las 4 tarjetas siguen a los filtros y a la selección
+    const k = $("#kv"); if (!k) return;
+    const sel = F.sel.size > 0, l = sel ? [...F.sel] : F.idx, n = l.length, tasa = C.total / C.n;
+    let s = 0; for (const i of l) s += C.p[i]; const ex = n ? s / n : 0;
+    const act = (F.pmin > 0) + (F.ing > 0) + (F.deu > 0) + (F.ent > 1) + F.cam + !!F.q.trim();
+    const que = sel ? "los clientes seleccionados" : F.pr === "todas" ? (act ? "los clientes filtrados" : "toda la cartera") : "la prioridad " + TXP[F.pr].toLowerCase() + (act ? " con filtros" : "");
+    $("#vc").innerHTML = `<span>Si contactas a <b>${que}</b> · <b class="num">${ent(n)}</b> de ${ent(C.n)} clientes</span><span class="sua">Las cifras cambian con los filtros y la selección</span>`;
+    k.innerHTML = kpi("cre", "Créditos esperados", [s, "ent"], `entre <b>${ent(n)}</b> clientes`, 1, "Suma de las probabilidades: cuántos de estos clientes tomarían un crédito el próximo mes.")
+      + kpi("obj", "Éxito por contacto", [ex, "pct"], n ? `<b>1 de cada ${Math.max(1, Math.round(1 / Math.max(ex, 1e-9)))}</b> toma crédito` : "sin clientes", 0, "De cada 100 contactos, cuántos terminan en crédito.")
+      + kpi("est", "Captas del mes", [C.total ? s / C.total : 0, "pct"], `de <b>${ent(C.total)}</b> créditos esperados`, 0, "Qué parte de todos los créditos del mes está en este grupo.")
+      + kpi("ray", "Mejor que al azar", [tasa ? ex / tasa : 0, "x"], `al azar: <b>${pct(tasa)}</b> de éxito`, 0, "Cuántas veces más créditos por contacto que llamando sin orden.");
+    animar(k);
+  }
   function flota() {
-    const f = $("#flota"), n = F.sel.size; f.hidden = !n || ruta() !== "oportunidades"; if (f.hidden) return;
+    kpisVista(); const f = $("#flota"), n = F.sel.size; f.hidden = !n || ruta() !== "oportunidades"; if (f.hidden) return;
     f.innerHTML = `<span><b class="num">${ent(n)}</b> seleccionado${n > 1 ? "s" : ""}</span><button class="b p ch">${ic("camp")}Crear campaña</button><button class="x" aria-label="Quitar selección">${ic("x")}</button>`;
     $(".b", f).onclick = () => crear([...F.sel].sort((a, b) => a - b)); $(".x", f).onclick = () => { F.sel.clear(); tabla(); };
   }
@@ -269,13 +290,14 @@
       <details class="des" id="dsup" ${innerHeight > 760 && innerWidth > 1180 ? "open" : ""} style="margin-bottom:14px"><summary>${ic("sol")}Supuestos</summary><div class="sup">${campos.map(([k, t]) => `<label class="c">${t}<input type="number" min="0" step="any" data-k="${k}" value="${u[k]}"></label>`).join("")}</div></details>
       <button class="b" style="width:100%;margin-top:auto" id="crea">${ic("camp")}Crear campaña</button></div>
       <div class="tarj"><div class="fila">${pares("ver", [["captura", "Captura"], ["ganancia", "Ganancia"]], S.ver)}<span class="esp"></span>${pares("modo", [["mes", "Este mes"], ["agosto", "Agosto real"]], S.modo)}</div>
-      <div id="cv" style="margin-top:12px"></div><div class="duelo" id="du"></div></div></div>`;
+      <p class="frase" id="fr"></p><div id="cv" style="margin-top:12px"></div><div class="duelo" id="du"></div></div></div>`;
     let act = S.q;
     const dib = (q, hasta) => {
       act = q; const s = serie(), r = calc(s, q), g = S.ver === "ganancia", real = S.modo === "agosto", R = $("#rq");
       $("#gq").textContent = (q % 1 ? q.toFixed(1) : q) + " %"; R.value = q; rango(R);
       $("#ks").innerHTML = kpi(CAN[S.canal][1], "Contactos", ent(r.n), `inversión <b>${sol(r.inv)}</b>`) + kpi("cre", real ? "Tomaron crédito" : "Tomarán crédito", ent(r.cr), `<b>${pct(r.cap)}</b> del total`)
         + kpi("obj", "Éxito por contacto", pct(r.ex), `<b>${(r.az ? r.cr / r.az : 0).toFixed(1)}×</b> vs al azar`) + kpi("sol", "Ganancia neta", sol(r.g), `<b>${ent(r.cie)}</b> créditos cerrados`, 1);
+      $("#fr").innerHTML = `${real ? "En agosto, contactando" : "Contactando"} al <b>${q % 1 ? q.toFixed(1) : q} %</b> por ${CAN[S.canal][0].toLowerCase()} ${real ? "se captó" : "captas"} el <b>${pct(r.cap)}</b> de los créditos: <b>${ent(r.cr - r.az)} más</b> que al azar y <b>${sol(r.g)}</b> de ganancia${r.ga < r.g ? ` (al azar: ${sol(r.ga)})` : ""}.`;
       const todo = PQ.map(k => calc(s, k));
       G.curva($("#cv"), {
         a: todo.map(c => g ? c.g : c.cap), b: todo.map((c, i) => g ? c.ga : PQ[i] / 100), alto: 350, corte: q, tope: g ? 0 : 1, optimo: g ? optimo(s) : null,
@@ -315,15 +337,24 @@
     if (foco) { $("#contacto").open = true; $("input[data-c=tel]").focus(); }
   }
   const cuenta = () => { const r = Object.values(S.camp.r); return { n: S.camp.ids.length, g: r.length, a: r.filter(x => x === "a").length }; };
-  function vEjecutar(v) {
+  function kpisCamp() {
+    const c = S.camp, n = c.ids.length, s = c.p.reduce((a, b) => a + b, 0), u = S.sup, cu = u[c.canal], inv = n * cu, cie = s * u.cierre / 100, tasa = C.total / C.n;
+    return kpi("cre", "Tomarán crédito", [s, "ent"], `<b>${pct(s / n)}</b> de éxito · <b>${(s / n / tasa).toFixed(1)}×</b> vs azar`, 0, "Suma de las probabilidades de los clientes de la campaña.")
+      + kpi("ok", "Cierres esperados", [cie, "ent"], `con cierre de <b>${u.cierre} %</b>`, 0, "Créditos que se queda el banco, con el supuesto de cierre de Simular.")
+      + kpi(CAN[c.canal][1], "Inversión", [inv, "sol"], `${ent(n)} × S/ ${cu} por ${CAN[c.canal][0].toLowerCase()}`)
+      + kpi("sol", "Ganancia esperada", [cie * u.margen - inv, "sol"], `margen de <b>${sol(u.margen)}</b> por crédito`, 1, "Cierres esperados × margen − inversión.");
+  }
+  function vEjecutar(v, vista) {
     if (!S.camp) {
       const k = Math.min(200, C.n); v.innerHTML = `<div class="tarj vacio">${ic("camp")}<h2>Aún no hay campaña</h2><button class="b p" id="c200">${ic("est")}Empezar con los ${ent(k)} mejores</button></div>`;
       $("#c200").onclick = () => crear([...Array(k).keys()]); return;
     }
-    v.innerHTML = `<div class="tarj" style="margin-bottom:18px"><div class="fila"><h2 id="tc"></h2><span class="et sim" id="bs">Respuestas simuladas</span><button class="b ch esp" id="sim">${ic("dad")}Simular respuestas</button><button class="b ch" id="ex">${ic("baj")}Exportar</button><button class="b ch" id="bor">${ic("x")}Cerrar campaña</button></div><div class="avz" id="av"></div><div class="ley" id="la"></div></div>
-      <div class="ej"><div class="tarj">${pares("jv", [["pend", "Pendientes"], ["hechos", "Gestionados"]], J.ver)}<div id="co"></div>
-        <details class="des" id="contacto"><summary>${ic("lla")}Contacto de prueba</summary><div class="sup">${[["asesor", "Asesor", "text"], ["banco", "Banco", "text"], ["tel", "Teléfono", "tel"], ["mail", "Correo", "email"]].map(([k, t, y]) => `<label class="c">${t}<input type="${y}" data-c="${k}" autocomplete="off" value="${esc(S.cfg[k])}"></label>`).join("")}</div></details></div>
-      <div class="tarj"><div class="fila"><h2>Ruta de visitas</h2><span class="et sim">Ubicaciones simuladas</span></div><div class="fila" style="margin:12px 0"><select id="zo" aria-label="Zona">${Object.keys(ZON).map(z => `<option ${z === J.zona ? "selected" : ""}>${z}</option>`).join("")}</select>${pares("nv", [[5, "5"], [8, "8"], [12, "12"]], J.nv)}<span class="sua">visitas</span></div><div id="rt"></div></div></div>`;
+    v.innerHTML = `<div class="tarj" style="margin-bottom:18px"><div class="fila"><h2 id="tc"></h2><span class="et sim" id="bs">Respuestas simuladas</span><button class="b ch esp" id="sim">${ic("dad")}Simular respuestas</button><button class="b ch" id="ex">${ic("baj")}Exportar</button><button class="b ch p" id="rep">${ic("doc")}Reporte</button><button class="b ch" id="bor">${ic("x")}Cerrar campaña</button></div>
+      <div class="kpis mini" id="kc"></div><div class="avz" id="av"></div><div class="ley" id="la"></div></div>
+      <div class="tarj" style="margin-bottom:18px"><div class="fila"><h2>Mapa de la campaña</h2><span class="et sim">Ubicaciones simuladas</span><span class="esp"></span><select id="zo" aria-label="Zona"></select>${pares("nv", [[5, "5"], [8, "8"], [12, "12"]], J.nv)}<span class="sua">visitas</span></div><div id="rt"></div></div>
+      <div class="tarj">${pares("jv", [["pend", "Pendientes"], ["hechos", "Gestionados"]], J.ver)}<div id="co"></div>
+        <details class="des" id="contacto"><summary>${ic("lla")}Contacto de prueba</summary><div class="sup">${[["asesor", "Asesor", "text"], ["banco", "Banco", "text"], ["tel", "Teléfono", "tel"], ["mail", "Correo", "email"]].map(([k, t, y]) => `<label class="c">${t}<input type="${y}" data-c="${k}" autocomplete="off" value="${esc(S.cfg[k])}"></label>`).join("")}</div></details></div>`;
+    $("#kc").innerHTML = kpisCamp(); animar($("#kc"));
     $$("#contacto input").forEach(e => e.oninput = () => { S.cfg[e.dataset.c] = e.value.trim(); guardar(); });
     $$("#jv button").forEach(b => b.onclick = () => { J.ver = b.dataset.k; J.pag = 0; marcar("#jv", b); cola(); });
     $("#sim").onclick = () => {
@@ -331,9 +362,11 @@
       if (!n) return aviso("Toda la campaña ya está gestionada"); c.sim = true; guardar(); J.ver = "hechos"; J.pag = 0; pintar(); aviso(u1(n, "respuesta simulada", "respuestas simuladas"));
     };
     $("#ex").onclick = () => bajar("previa_campana.csv", [["cliente", "probabilidad", "canal", "resultado"]].concat(S.camp.ids.map((id, i) => [id, S.camp.p[i], CAN[S.camp.canal][0], { a: "Aceptó", n: "No interesado" }[S.camp.r[id]] || "Pendiente"])));
+    $("#rep").onclick = reporte;
     $("#bor").onclick = () => { if (confirm("¿Cerrar esta campaña y borrar sus resultados?")) { S.camp = null; guardar(); pintar(); } };
-    $("#zo").onchange = e => { J.zona = e.target.value; vRuta(); };
+    $("#zo").onchange = e => { J.zona = e.target.value; J.elegida = true; vRuta(); };
     $$("#nv button").forEach(b => b.onclick = () => { J.nv = +b.dataset.k; marcar("#nv", b); vRuta(); });
+    vista.redib = vRuta;
     avance(); cola(); vRuta();
   }
   function avance() {
@@ -370,33 +403,104 @@
   const COSTA = [[-11.86, -77.16], [-11.93, -77.14], [-11.98, -77.137], [-12.03, -77.148], [-12.055, -77.15], [-12.07, -77.166], [-12.076, -77.14], [-12.078, -77.105], [-12.092, -77.083], [-12.103, -77.062], [-12.118, -77.047], [-12.133, -77.033], [-12.152, -77.026], [-12.172, -77.034], [-12.183, -77.026], [-12.21, -77.005], [-12.27, -76.95]];
   const dado = (id, s) => { let h = 2166136261 ^ s; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   const lugar = id => { const z = Object.keys(ZON), zo = z[Math.floor(dado(id, 1) * 4)], d = ZON[zo][Math.floor(dado(id, 2) * ZON[zo].length)]; return { zo, d: d[0], p: [d[1] + (dado(id, 3) - .5) * .022, d[2] + (dado(id, 4) - .5) * .022] }; };
-  function vRuta() {
-    parar(); const c = S.camp, v = [], t = $("#rt");
-    for (const id of c.ids) { if (v.length >= J.nv) break; if (c.r[id]) continue; const l = lugar(id); if (l.zo === J.zona) v.push({ id, ...l }); }
-    if (v.length < 2) { t.innerHTML = `<div class="vacio">${ic("vis")}<h2>Pocos pendientes en esta zona</h2></div>`; return; }
-    const Z = ZON[J.zona], prom = k => Z.reduce((s, d) => s + d[k], 0) / Z.length, ag = [prom(1), prom(2)], pts = [ag, ...v.map(x => x.p)];
-    const o0 = pts.map((_, i) => i), o1 = P.ruta(pts), k0 = P.largo(pts, o0), k1 = P.largo(pts, o1);
-    const W = 560, H = 350, la = pts.map(p => p[0]), lo = pts.map(p => p[1]), mM = a => [Math.min(...a), Math.max(...a)], [a0, a1] = mM(la), [b0, b1] = mM(lo);
-    const e = Math.min(W * .8 / Math.max(.01, b1 - b0), H * .76 / Math.max(.01, a1 - a0)), X = p => W / 2 + (p[1] - (b0 + b1) / 2) * e, Y = p => H / 2 - (p[0] - (a0 + a1) / 2) * e;
-    const tr = o => "M" + o.concat(0).map(i => X(pts[i]).toFixed(1) + " " + Y(pts[i]).toFixed(1)).join("L"), mar = COSTA.map(p => X(p).toFixed(0) + " " + Y(p).toFixed(0)), paso = e * .009;
-    let rej = ""; for (let a = W / 2 % paso; a < W; a += paso) rej += `M${a.toFixed(1)} 0V${H}`; for (let a = H / 2 % paso; a < H; a += paso) rej += `M0 ${a.toFixed(1)}H${W}`;
+  function datosRuta(c, zona, nv) {   // clientes de la zona y ruta de visitas a los primeros pendientes
+    const v = [], dots = [];
+    c.ids.forEach((id, k) => { const l = lugar(id); if (l.zo !== zona) return; if (dots.length < 600) dots.push({ p: l.p, r: c.r[id] }); if (!c.r[id] && v.length < nv) v.push({ id, k, ...l }); });
+    const Z = ZON[zona], d = { v, dots, Z };
+    if (v.length < 2) return d;
+    const prom = j => Z.reduce((s, x) => s + x[j], 0) / Z.length, ag = [prom(1), prom(2)], pts = [ag, ...v.map(x => x.p)], o0 = pts.map((_, i) => i), o1 = P.ruta(pts);
     // Google Maps acepta hasta 9 paradas intermedias por enlace: si hay más, se parte en tramos
     const g = p => p[0].toFixed(5) + "," + p[1].toFixed(5), seq = o1.slice(1).concat(0).map(i => pts[i]), tram = []; let ini = ag;
     for (let i = 0; i < seq.length; i += 10) { const s = seq.slice(i, i + 10), f = s.pop(); tram.push(`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${g(ini)}&destination=${g(f)}${s.length ? "&waypoints=" + encodeURIComponent(s.map(g).join("|")) : ""}`); ini = f; }
-    t.innerHTML = `<svg class="mapa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de la ruta"><path d="${rej}" stroke="#fff" stroke-width="2.5" opacity=".8"/><path d="M${mar[0]}L${mar.join("L")}L-9000 9000L-9000 -9000Z" fill="#CFE6F2"/>${Z.map(d => `<text x="${X([d[1], d[2]])}" y="${Y([d[1], d[2]])}" text-anchor="middle">${d[0]}</text>`).join("")}
-      <path d="${tr(o0)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 5"/><path id="r1" d="${tr(o1)}" fill="none" stroke="#059669" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-      ${o1.slice(1).map((i, k) => `<g class="pt"><title>${esc(v[i - 1].id)} · ${v[i - 1].d}</title><circle cx="${X(pts[i])}" cy="${Y(pts[i])}" r="11" fill="#047857" stroke="#fff" stroke-width="2.5"/><text x="${X(pts[i])}" y="${Y(pts[i]) + 4}" text-anchor="middle">${k + 1}</text></g>`).join("")}<g class="pt"><title>Agencia</title><circle cx="${X(ag)}" cy="${Y(ag)}" r="13" fill="#0F172A" stroke="#fff" stroke-width="3"/><text x="${X(ag)}" y="${Y(ag) + 4}" text-anchor="middle">A</text></g></svg>
-      <div class="kms num"><div>Por puntaje<b>${k0.toFixed(1)} km</b></div><div class="ok">Optimizada<b>${k1.toFixed(1)} km</b></div><div class="ok">Ahorro<b>${pct(1 - k1 / k0)}</b></div></div>
-      <div class="fila">${tram.map((u, i) => `<a class="b p" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${ic("rut")}Google Maps${tram.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}<button class="b" id="ver2">${ic("pla")}Recorrer</button></div>`;
-    const r = $("#r1"), L = r.getTotalLength(), an = () => { parar(); r.style.strokeDasharray = L; parar = anim(1600, k => { r.style.strokeDashoffset = L * (1 - k); }, () => { r.style.strokeDasharray = "none"; }); };
+    return Object.assign(d, { pts, o0, o1, k0: P.largo(pts, o0), k1: P.largo(pts, o1), tram });
+  }
+
+  /* ---------- mapa: calles reales (Esri) si hay internet; sin internet queda el plano de respaldo ---------- */
+  const TES = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+  const wx = lo => (lo + 180) / 360, wy = la => { const s = Math.sin(la * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+  function mapaHTML(W, H, d) {
+    const todo = (d.pts || []).concat(d.dots.map(x => x.p)), xs = todo.map(p => wx(p[1])), ys = todo.map(p => wy(p[0])), pad = 38;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const E = Math.min(256 * 2 ** 15.5, (W - 2 * pad) / Math.max(1e-9, x1 - x0), (H - 2 * pad) / Math.max(1e-9, y1 - y0));
+    const cx = (x0 + x1) / 2 * E, cy = (y0 + y1) / 2 * E, X = p => wx(p[1]) * E - cx + W / 2, Y = p => wy(p[0]) * E - cy + H / 2, q = p => X(p).toFixed(1) + " " + Y(p).toFixed(1);
+    const zt = Math.ceil(Math.log2(E / 256) - 1e-9), n = 2 ** zt, ts = E / n;
+    let tes = "";
+    for (let x = Math.floor((cx - W / 2) / ts); x <= Math.floor((cx + W / 2) / ts); x++) for (let y = Math.floor((cy - H / 2) / ts); y <= Math.floor((cy + H / 2) / ts); y++)
+      tes += `<img alt="" draggable="false" onerror="this.remove()" style="left:${(x * ts - cx + W / 2).toFixed(1)}px;top:${(y * ts - cy + H / 2).toFixed(1)}px;width:${(ts + .6).toFixed(1)}px;height:${(ts + .6).toFixed(1)}px" src="${TES(zt, ((x % n) + n) % n, y)}">`;
+    const mar = COSTA.map(q); let rej = ""; for (let a = 0; a < W; a += 44) rej += `M${a} 0V${H}`; for (let a = 0; a < H; a += 44) rej += `M0 ${a}H${W}`;
+    const fondo = `<svg class="fondo" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${rej}" stroke="#fff" stroke-width="2"/><path d="M${mar[0]}L${mar.join("L")}L-9000 9000L-9000 -9000Z" fill="#CFE6F2"/>${d.Z.map(z => `<text x="${X([z[1], z[2]]).toFixed(0)}" y="${Y([z[1], z[2]]).toFixed(0)}" text-anchor="middle">${z[0]}</text>`).join("")}</svg>`;
+    const col = { a: "#059669", n: "#E2956B" };
+    let capa = d.dots.map(x => `<circle cx="${X(x.p).toFixed(1)}" cy="${Y(x.p).toFixed(1)}" r="4.2" fill="${col[x.r] || "#1E293B"}" fill-opacity="${x.r ? .95 : .5}" stroke="#fff" stroke-width="1.3"/>`).join("");
+    if (d.pts) {
+      const tr = o => "M" + o.concat(0).map(i => q(d.pts[i])).join("L"), pin = (p, r, f, t) => `<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="${r}" fill="${f}" stroke="#fff" stroke-width="2.8"/><text x="${X(p).toFixed(1)}" y="${(Y(p) + 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
+      capa += `<path d="${tr(d.o0)}" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><path d="${tr(d.o1)}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" opacity=".85"/><path class="r1" d="${tr(d.o1)}" fill="none" stroke="#059669" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`
+        + d.o1.slice(1).map((i, k) => `<g><title>${esc(d.v[i - 1].id)} · ${d.v[i - 1].d}</title>${pin(d.pts[i], 12, "#047857", k + 1)}</g>`).join("") + `<g><title>Agencia</title>${pin(d.pts[0], 14, "#0F172A", "A")}</g>`;
+    }
+    return `<div class="mapa2" style="width:${W}px;height:${H}px">${fondo}<div class="tes">${tes}</div><svg class="capa" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de la ruta">${capa}</svg><span class="atr">Mapa © Esri · OpenStreetMap</span></div>`;
+  }
+  function vRuta() {
+    parar(); const c = S.camp, t = $("#rt"); if (!c || !t) return;
+    const cnt = Object.fromEntries(Object.keys(ZON).map(z => [z, 0])); c.ids.forEach(id => { if (!c.r[id]) cnt[lugar(id).zo]++; });
+    const mas = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    if (!J.elegida && cnt[J.zona] < 2 && cnt[mas] >= 2) J.zona = mas;
+    $("#zo").innerHTML = Object.keys(ZON).map(z => `<option value="${z}"${z === J.zona ? " selected" : ""}>${z} · ${ent(cnt[z])} pendientes</option>`).join("");
+    const d = datosRuta(c, J.zona, J.nv);
+    if (!d.pts) {
+      t.innerHTML = `<div class="vacio">${ic("vis")}<h2>Pocos pendientes en ${J.zona}</h2>${cnt[mas] >= 2 ? `<button class="b p" id="otra">${ic("vis")}Ver ${mas} · ${ent(cnt[mas])} pendientes</button>` : '<p>Agrega más clientes a la campaña desde Oportunidades.</p>'}</div>`;
+      const o = $("#otra"); if (o) o.onclick = () => { J.zona = mas; vRuta(); }; return;
+    }
+    t.innerHTML = `<div class="mapw"><div id="mp"></div><div class="lst"><h3>Orden de visita</h3><ol class="paradas">${d.o1.slice(1).map((i, k) => { const x = d.v[i - 1], j = buscarId(x.id); return `<li><b>${k + 1}</b><div><button class="id" data-i="${j == null ? "" : j}">${esc(x.id)}</button><small>${x.d} · ${pct(c.p[x.k])}${j != null ? " · " + oferta(j)[0] : ""}</small></div></li>`; }).join("")}</ol></div></div>
+      <div class="kms num"><div>Por puntaje<b>${d.k0.toFixed(1)} km</b></div><div class="ok">Optimizada<b>${d.k1.toFixed(1)} km</b></div><div class="ok">Ahorro<b>${pct(1 - d.k1 / d.k0)}</b></div></div>
+      <div class="fila">${d.tram.map((u, i) => `<a class="b p" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${ic("rut")}Google Maps${d.tram.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}<button class="b" id="ver2">${ic("pla")}Recorrer</button><span class="ley esp"><span><i style="background:#334155;opacity:.5"></i>Pendiente</span><span><i style="background:#059669"></i>Aceptó</span><span><i style="background:#E2956B"></i>No interesado</span></span></div>`;
+    const mp = $("#mp"); mp.innerHTML = mapaHTML(Math.max(260, mp.clientWidth), innerWidth < 860 ? 320 : 430, d);
+    $$(".paradas .id", t).forEach(b => b.onclick = () => { if (b.dataset.i !== "") ficha(+b.dataset.i); });
+    const r = $(".r1", t), L = r.getTotalLength(), an = () => { parar(); r.style.strokeDasharray = L; parar = anim(1600, k => { r.style.strokeDashoffset = L * (1 - k); }, () => { r.style.strokeDasharray = "none"; }); };
     $("#ver2").onclick = an; an();
+  }
+
+  /* ---------- reporte de la campaña: se abre en otra pestaña, listo para imprimir o guardar en PDF ---------- */
+  function reporte() {
+    const c = S.camp, n = c.ids.length, cu = cuenta(), s = c.p.reduce((a, b) => a + b, 0), u = S.sup, inv = n * u[c.canal], cie = s * u.cierre / 100, tasa = C.total / C.n;
+    const d = datosRuta(c, J.zona, J.nv), hoy = new Date().toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }), est = { a: "Aceptó", n: "No interesado" };
+    const zonas = Object.keys(ZON).map(z => { let t = 0, p = 0, a = 0; c.ids.forEach((id, k) => { if (lugar(id).zo !== z) return; t++; p += c.p[k]; if (c.r[id] === "a") a++; }); return [z, t, p, a]; }), zm = Math.max(1, ...zonas.map(z => z[1]));
+    const top = c.ids.slice(0, 15).map((id, k) => { const j = buscarId(id), f = j != null ? claveDe(j) : null; return `<tr><td>${k + 1}</td><td><b>${esc(id)}</b></td><td>${pct(c.p[k])}</td><td>${j != null ? oferta(j)[0] : "–"}</td><td>${f ? `${f.n} <b>${f.v}</b>` : "–"}</td><td>${est[c.r[id]] || "Pendiente"}</td></tr>`; }).join("");
+    const par = d.pts ? d.o1.slice(1).map((i, k) => { const x = d.v[i - 1], j = buscarId(x.id); return `<tr><td>${k + 1}</td><td><b>${esc(x.id)}</b></td><td>${x.d}</td><td>${pct(c.p[x.k])}</td><td>${j != null ? oferta(j)[0] : "–"}</td></tr>`; }).join("") : "";
+    const k5 = [["Clientes", ent(n)], ["Tomarán crédito", ent(s)], ["Éxito esperado", pct(s / n) + " · " + (s / n / tasa).toFixed(1) + "×"], ["Inversión", sol(inv)], ["Ganancia esperada", sol(cie * u.margen - inv)]];
+    const css = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#EEF3F1;color:#0F172A;font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+.hoja{width:800px;margin:28px auto;background:#fff;padding:34px 40px 30px;border-radius:18px;box-shadow:0 20px 50px -25px rgba(15,23,42,.35)}
+header{display:flex;align-items:center;gap:22px;border-bottom:3px solid #059669;padding-bottom:16px;margin-bottom:18px}header svg{height:32px;width:auto}h1{font-size:22px;margin:0}header p{margin:2px 0 0;color:#526077}h2{font-size:14.5px;margin:24px 0 10px}
+.k{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.k div,.k3 div{background:#F5F8F7;border-radius:11px;padding:10px 12px;font-size:11.5px;color:#526077}.k b,.k3 b{display:block;font-size:18px;color:#0F172A;letter-spacing:-.02em}.k3 .h{background:#ECFDF5}.k3 .h b{color:#047857}.k div:last-child{background:linear-gradient(135deg,#047857,#053B2D);color:#C9F5E3}.k div:last-child b{color:#fff}
+.bar{height:10px;border-radius:10px;background:#E9EEF1;display:flex;overflow:hidden}.ley{display:flex;gap:16px;color:#526077;font-size:12px;margin:8px 0 0}.ley i{display:inline-block;width:12px;height:4px;border-radius:3px;margin-right:5px;vertical-align:3px}.sim{background:#FEF3C7;color:#854D0E;border-radius:10px;padding:0 8px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font-weight:600;color:#526077;border-bottom:1px solid #E6EBF1;padding:6px 7px}td{padding:6px 7px;border-bottom:1px solid #F0F3F6}
+.dos{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:12px;align-items:start}.k3{display:grid;gap:8px;margin-bottom:10px}.dos a{display:block;color:#047857;font-weight:600;margin-top:6px}
+.bz{display:block;height:9px;background:#EEF2F4;border-radius:9px;overflow:hidden}.bz i{display:block;height:100%;background:#10B981;border-radius:9px}.zo td{border:0;padding:5px 7px}
+.nota{color:#526077;font-size:11px;margin-top:22px;border-top:1px solid #E6EBF1;padding-top:10px}
+.mapa2{position:relative;overflow:hidden;border-radius:14px;background:#EEF3EF}.mapa2>*{position:absolute;left:0;top:0}.mapa2 .tes img{position:absolute;max-width:none}.mapa2 .fondo text{font:600 11px "Segoe UI",system-ui;fill:#7C938B}.mapa2 .capa text{font:700 11px "Segoe UI",system-ui;fill:#fff}.mapa2 .atr{left:auto;top:auto;right:6px;bottom:5px;font-size:10px;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;color:#475569}
+.imp{position:fixed;top:18px;right:18px;background:#059669;color:#fff;border:0;border-radius:12px;padding:11px 18px;font:600 14px "Segoe UI",system-ui;cursor:pointer;box-shadow:0 10px 25px -10px rgba(4,120,87,.6)}
+@page{size:A4;margin:10mm}@media print{body{background:#fff}.imp{display:none}.hoja{margin:0 auto;padding:0;box-shadow:none;border-radius:0}h2{break-after:avoid}table,.mapa2,.dos{break-inside:avoid}}`;
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Reporte de campaña · PREVIA</title><style>${css}</style></head><body><button class="imp" onclick="print()">Imprimir o guardar PDF</button><main class="hoja">
+<header>${$(".marca .logo").innerHTML}<div><h1>Reporte de campaña</h1><p>${CAN[c.canal][0]} · corte ${esc(C.corte)} · ${hoy}${DEMO ? " · clientes ficticios" : ""}</p></div></header>
+<div class="k">${k5.map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
+<h2>Avance</h2><div class="bar"><i style="width:${100 * cu.a / n}%;background:#059669"></i><i style="width:${100 * (cu.g - cu.a) / n}%;background:#E2956B"></i></div>
+<p class="ley"><span><i style="background:#059669"></i>Aceptó <b>${ent(cu.a)}</b></span><span><i style="background:#E2956B"></i>No interesado <b>${ent(cu.g - cu.a)}</b></span><span><i style="background:#CBD5DD"></i>Pendiente <b>${ent(n - cu.g)}</b></span>${c.sim ? '<span class="sim">Respuestas simuladas</span>' : ""}</p>
+<h2>Ruta sugerida de visitas · zona ${J.zona}</h2>${d.pts ? mapaHTML(720, 360, d) + `<div class="dos"><table><thead><tr><th>#</th><th>Cliente</th><th>Distrito</th><th>Prob.</th><th>Oferta</th></tr></thead><tbody>${par}</tbody></table><div><div class="k3"><div>Por puntaje<b>${d.k0.toFixed(1)} km</b></div><div class="h">Optimizada<b>${d.k1.toFixed(1)} km</b></div><div class="h">Ahorro<b>${pct(1 - d.k1 / d.k0)}</b></div></div>${d.tram.map((x, i) => `<a href="${esc(x)}">Abrir en Google Maps${d.tram.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}</div></div>` : `<p class="nota">No hay suficientes visitas pendientes en esta zona para armar una ruta.</p>`}
+<h2>Clientes por zona</h2><table class="zo">${zonas.map(z => `<tr><td><b>${z[0]}</b></td><td style="width:46%"><span class="bz"><i style="width:${100 * z[1] / zm}%"></i></span></td><td>${ent(z[1])} clientes</td><td>${ent(z[2])} créditos esperados</td><td>${ent(z[3])} aceptaron</td></tr>`).join("")}</table>
+<h2>Primeros ${Math.min(15, n)} clientes de la campaña</h2><table><thead><tr><th>#</th><th>Cliente</th><th>Prob.</th><th>Oferta</th><th>Factor clave</th><th>Estado</th></tr></thead><tbody>${top}</tbody></table>
+<p class="nota">Supuestos: cierre ${u.cierre} %, margen ${sol(u.margen)} por crédito, ${CAN[c.canal][0].toLowerCase()} S/ ${u[c.canal]} por contacto. Ubicaciones simuladas dentro de distritos reales de Lima: la data no trae direcciones. PREVIA solo ordena a quién contactar: no aprueba ni rechaza créditos. Mapa © Esri · OpenStreetMap.</p></main></body></html>`;
+    const w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
+    aviso(w ? "Reporte listo: imprímelo o guárdalo en PDF" : "Permite ventanas emergentes para ver el reporte", !w);
   }
 
   /* ================= 3. RESULTADOS ================= */
   function vResultados(v) {
+    const t10 = T10[1], az = MT.tasa, n30 = Math.round(MT.n * .3), u = S.sup, gan = c => c * u.cierre / 100 * u.margen - n30 * u.llamada, gP = gan(MT.acum[60]), gA = gan(n30 * az);
+    const bolas = k => [...Array(100).keys()].map(i => `<i class="${i < k ? "on" : ""}" style="animation-delay:${i * 7}ms"></i>`).join("");
     const c = S.camp ? cuenta() : null, ac = c && Math.max(c.n, S.camp.total);
     v.innerHTML = `<div class="cab"><div><h1>Resultados</h1><p class="sua">Agosto 2025 · ${ent(MT.n)} clientes que el modelo no vio</p></div></div>
-      <div class="kpis">${kpi("res", "AUC", MT.auc.toFixed(3), "en clientes no vistos", 1)}${kpi("obj", "Éxito en el top 10 %", pct(T10[1]), `<b>${(T10[1] / MT.tasa).toFixed(1)}×</b> vs al azar`)}${kpi("cre", "Captura con el 30 %", pct(CAP30[2]), `<b>${ent(MT.acum[60])}</b> de ${ent(MT.total)} créditos`)}${kpi("est", "Ranking privado", "#" + MT.puesto, `AUC <b>${MT.privado.toFixed(3)}</b> en Kaggle`)}</div>
+      <div class="heroe"><div><span class="sello">Medido en agosto · ${ent(MT.n)} clientes que el modelo no vio</span><h2>${t10 < .5 ? "Casi 1" : "1"} de cada ${Math.round(1 / t10)} llamadas termina en crédito</h2><p>Llamando al 10 % con mejor puntaje. Al azar: 1 de cada ${Math.round(1 / az)}.</p>
+        <div class="vs"><div><small>Ganancia llamando al 30 %</small><b class="num">${sol(gP)}</b><span>con PREVIA</span></div><div class="az"><small>&nbsp;</small><b class="num">${sol(gA)}</b><span>al azar</span></div></div><p class="nh">Con los supuestos de Campañas: cierre ${u.cierre} %, margen ${sol(u.margen)}, llamada S/ ${u.llamada}.</p></div>
+        <div class="gr2"><div><div class="grilla">${bolas(Math.round(t10 * 100))}</div><p><b>${Math.round(t10 * 100)}</b> de 100 · PREVIA</p></div><div><div class="grilla az">${bolas(Math.round(az * 100))}</div><p><b>${Math.round(az * 100)}</b> de 100 · al azar</p></div></div></div>
+      <div class="kpis">${kpi("res", "AUC", [MT.auc, "auc"], "en clientes no vistos", 1, "Qué tan bien ordena: 0.5 es al azar, 1 es perfecto.")}${kpi("obj", "Éxito en el top 10 %", [T10[1], "pct"], `<b>${(T10[1] / MT.tasa).toFixed(1)}×</b> vs al azar`)}${kpi("cre", "Captura con el 30 %", [CAP30[2], "pct"], `<b>${ent(MT.acum[60])}</b> de ${ent(MT.total)} créditos`)}${kpi("est", "Ranking privado", "#" + MT.puesto, `AUC <b>${MT.privado.toFixed(3)}</b> en Kaggle`)}</div>
       <div class="rej"><div class="tarj"><div class="tit"><h2>Éxito por segmento</h2><div class="ley"><span><i style="background:#475569"></i>Al azar ${pct(MT.tasa)}</span></div></div><div id="g1"></div></div>
       <div class="tarj"><div class="tit"><h2>Predicho vs real</h2><div class="ley"><span><i style="background:#0F172A"></i>Predicho</span><span><i style="background:#059669"></i>Real</span></div></div><div id="g2"></div></div>
       <div class="tarj"><div class="tit"><h2>Evolución del AUC</h2></div><div id="g3"></div></div>
@@ -404,6 +508,7 @@
         <div class="kms num" style="margin-bottom:0"><div>Esperado<b>${pct(S.camp.p.reduce((s, x) => s + x, 0) / c.n * S.sup.cierre / 100, 1)}</b></div><div class="ok">Logrado<b>${c.g ? pct(c.a / c.g, 1) : "–"}</b></div><div class="ok">Margen<b>${sol(c.a * S.sup.margen)}</b></div></div>` : `<div class="vacio" style="padding:40px 10px">${ic("camp")}<h2>Sin campaña activa</h2><a class="b p" href="#campanas">Ir a Campañas</a></div>`}</div></div>
       <div class="tarj" style="margin-top:18px"><h2>Integración con el banco</h2><div class="flujo">${[["Core + RCC", "corte mensual"], ["PREVIA", "puntúa y ordena", 1], ["Tácticos", "lista del mes"], ["App del asesor", "contacta y visita"], ["CRM", "registra"], ["Metas", "seguimiento"]].map(x => `<div class="${x[2] ? "y" : ""}">${x[0]}<small>${x[1]}</small></div>`).join("")}</div>
       <details class="des"><summary>${ic("esc")}Uso responsable</summary><div class="sua">Solo ordena contactos: no aprueba ni rechaza créditos. El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación. Los datos no salen de este equipo. Desarrollado con apoyo de IA.</div></details></div>`;
+    animar(v);
     v.redib = () => {
       G.barras($("#g1"), { v: MT.segmentos.map(s => ({ n: s[0] * 100 + " %", y: s[1] })), base: MT.tasa, fy: x => pct(x), aria: "Éxito por segmento", tip: k => { const s = MT.segmentos[k]; return `Top ${s[0] * 100} %<br>Éxito <b>${pct(s[1], 1)}</b><br>Captura <b>${pct(s[2], 1)}</b>`; } });
       G.barras($("#g2"), { v: MT.deciles.map((d, i) => ({ n: i + 1, y: d[1], ref: d[0] })), fy: (x, w) => w < 44 ? Math.round(x * 100) : pct(x), aria: "Tasa real y predicha en 10 grupos", tip: k => `Grupo ${k + 1} de 10<br>Predicho <b>${pct(MT.deciles[k][0], 1)}</b><br>Real <b>${pct(MT.deciles[k][1], 1)}</b>` });
@@ -432,7 +537,7 @@
   let antes = null;
   function pintar() {
     parar(); G.ocultar(); const r = ruta(), v = $("#vista"); $$("#nav a").forEach(a => a.dataset.k === r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    v.redib = null; RUT[r][2](v); document.title = RUT[r][0] + " · PREVIA"; $("#flota").hidden = r !== "oportunidades" || !F.sel.size; if (antes !== r) scrollTo(0, 0); antes = r;
+    v.redib = null; RUT[r][2](v); document.title = RUT[r][0] + " · PREVIA"; $("#flota").hidden = r !== "oportunidades" || !F.sel.size; if (antes !== r) { scrollTo(0, 0); v.classList.remove("ent"); void v.offsetWidth; v.classList.add("ent"); } antes = r;
   }
   $("#nav").innerHTML = Object.entries(RUT).map(([k, r]) => `<a href="#${k}" data-k="${k}" title="${r[0]}">${ic(r[1])}<span class="tx">${r[0]}</span></a>`).join("");
   $("#b-intro").innerHTML = ic("ayu") + '<span class="tx">Introducción</span>'; $("#b-intro").setAttribute("aria-label", "Introducción");

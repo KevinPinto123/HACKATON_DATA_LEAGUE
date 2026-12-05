@@ -24,8 +24,10 @@ with sync_playwright() as p:
     for k in range(3): foto(g, f"0{k+1}_intro", False); g.click("#nx")
     ok(g.locator("#intro").is_hidden(), "3 láminas y entra"); g.reload(); ok(g.locator("#intro").is_hidden(), "no se repite al volver")
     print("Oportunidades"); foto(g, "10_oportunidades"); n = g.evaluate("APP.C.n")
+    ok(g.locator("#kv .kpi").count() == 4 and "prioridad alta" in g.inner_text("#vc"), "tarjetas de la vista: " + " ".join(g.inner_text("#vc").split()[:9]))
     ok(g.locator("tbody tr").count() == 10, "10 filas"); g.click("#sig"); ok("11" in g.inner_text(".pag"), "página siguiente"); g.click("#ant")
-    g.click("#pr [data-k=media]"); ok(set(g.locator("tbody .et").all_inner_texts()) == {"Media"}, "filtro de prioridad"); g.click("#pr [data-k=todas]")
+    g.click("#pr [data-k=media]"); ok(set(g.locator("tbody .et").all_inner_texts()) == {"Media"}, "filtro de prioridad"); g.click("#pr [data-k=todas]"); g.wait_for_timeout(800)
+    ok(g.locator("#kv .v").nth(2).inner_text().replace(" ", " ") == "100 %" and "toda la cartera" in g.inner_text("#vc"), "con toda la cartera se capta el 100 %")
     g.click("#bf"); g.wait_for_timeout(300); g.locator("[data-f=ing]").fill("5000"); t = num(g.inner_text(".pag span").split("de")[1])
     ok(t == g.evaluate("(()=>{const C=APP.C,k=APP.MO.K,j=APP.MO.cols.indexOf('INGRESO');let s=0;for(let i=0;i<C.n;i++)if(C.x[i*k+j]>=5000)s++;return s})()"), f"filtro de ingreso cuenta bien ({t:.0f})")
     foto(g, "11_filtros"); g.click("[data-o=ing]"); v = [num(x) for x in g.locator("tbody tr td:nth-child(6)").all_inner_texts()]; ok(v == sorted(v, reverse=True), "ordena por ingreso")
@@ -56,6 +58,8 @@ with sync_playwright() as p:
         for k in (5, 8, 12): g.click(f"#nv [data-k='{k}']"); m = [num(x) for x in g.locator("#rt .kms b").all_inner_texts()]; m[1] <= m[0] or ok(False, f"ruta {z} {k}")
         print("       ", z, m); foto(g, f"31_ruta_{z}") if z != "Centro" else None
     ok(g.locator("#rt a").count() == 2 and all("maps/dir" in h for h in g.eval_on_selector_all("#rt a", "a=>a.map(x=>x.href)")), "Google Maps en 2 tramos con 12 visitas")
+    with g.expect_popup() as pp: g.click("#rep")
+    rp = pp.value; rp.wait_for_load_state(); ok("Reporte de campaña" in rp.inner_text("body") and rp.locator(".capa circle").count() > 10 and rp.locator("tbody tr").count() >= 20, "reporte con mapa, ruta y clientes"); foto(rp, "33_reporte"); rp.close()
     g.click("#sim"); ok("Pendiente 0" in g.inner_text("#la"), "simula respuestas: " + g.inner_text("#la").replace("\n", " ")); foto(g, "32_simuladas"); 
     with g.expect_download() as d: g.click("#ex")
     ok("Aceptó" in Path(d.value.path()).read_text("utf-8-sig"), "exporta la campaña")
@@ -73,4 +77,5 @@ with sync_playwright() as p:
         m.click(f"#nav [data-k={r}]"); m.wait_for_timeout(250); ok(m.evaluate("document.documentElement.scrollWidth<=innerWidth"), r + " sin desborde"); foto(m, "51_m_" + r)
     m.click("#nav [data-k=campanas]"); m.click("#tabs [data-k=ejecutar]"); m.click("#c200"); m.wait_for_timeout(1800); ok(m.evaluate("document.documentElement.scrollWidth<=innerWidth"), "ejecutar sin desborde"); foto(m, "52_m_ejecutar"); m.locator(".cli .id").first.click(); foto(m, "53_m_ficha", False)
     b.close()
-ok(not red, f"sin peticiones a internet {red[:2]}"); print("\nTODO BIEN" if not err else "\nERRORES:\n" + "\n".join(err)); sys.exit(bool(err))
+mapa = [u for u in red if u.startswith("https://") and "server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/" in u]; red = [u for u in red if u not in mapa]
+print(f"        {len(mapa)} teselas del mapa pedidas (solo coordenadas, sin datos de clientes)"); ok(not red, f"sin otras peticiones a internet {red[:2]}"); print("\nTODO BIEN" if not err else "\nERRORES:\n" + "\n".join(err)); sys.exit(bool(err))

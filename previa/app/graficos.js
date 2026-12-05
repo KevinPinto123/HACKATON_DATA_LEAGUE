@@ -81,5 +81,5 @@
       ${o.v.map((p, i) => `<g data-k="${i}"><rect x="${X(i) - w / n / 2}" y="0" width="${w / n}" height="${H}" fill="transparent"/><circle cx="${X(i)}" cy="${Y(p.y)}" r="${i === n - 1 ? 7 : 5}" fill="#059669" stroke="#fff" stroke-width="2.5"/><text class="f w" x="${X(i)}" y="${Y(p.y) - 14}" text-anchor="middle">${o.fy(p.y)}</text><text x="${X(i)}" y="${H - 8}" text-anchor="middle">${p.n}</text></g>`).join("")}</svg>`;
     conTip(el, o.tip);
   }
-  window.GRAF = { curva, barras, linea, ocultar };
+  window.GRAF = { curva, barras, linea, ocultar, tip: mostrar };
 })();
