@@ -8,6 +8,7 @@ from PIL import Image
 
 R = Path(__file__).resolve().parent
 LOGO = (R.parent / "previa/PREVIA-logo.svg").read_text(encoding="utf-8").strip()
+QR = (R / "img/qr_demo.svg").read_text(encoding="utf-8").strip()   # https://previa-demo.vercel.app (hecho con segno, se lee con cualquier celular)
 
 
 def img(n, ancho=1800):
@@ -193,8 +194,8 @@ S.append(("cierre", f"""
     <div class="tarj"><h3>Uso responsable</h3><ul class="check chico"><li>Solo ordena contactos: <b>no aprueba ni rechaza créditos</b>.</li><li>Sesgo medido en el modelo final (sin la regla de ingreso): en el top 30 % entra el 31 % de las mujeres y el 29 % de los hombres.</li><li>El cálculo en vivo (modelo ligero) no usa género, edad ni estado civil; el modelo final sí los usa. Los datos se calculan en el equipo y solo sale lo que el asesor decide enviar por Gmail, Outlook o WhatsApp.</li><li>Código reproducible de punta a punta. Usamos IA como apoyo, y lo declaramos.</li></ul></div>
   </div>
 </div>
-<div class="remate">Llamando a <b>3 de cada 10</b> clientes, el banco capta <b>más de la mitad</b> de los créditos. Siguiente paso: un piloto de un mes con grupo de control.</div>""",
- "Cerrar con el remate y la propuesta de piloto. Preguntas típicas: ¿es válido reconstruir clientes? Sí, solo con variables entregadas. ¿Por qué tantos modelos? Promediar reduce error; en producción un CatBoost basta."))
+<div class="remate"><p>Llamando a <b>3 de cada 10</b> clientes, el banco capta <b>más de la mitad</b> de los créditos. Siguiente paso: un piloto de un mes con grupo de control.</p><div class="qr">{QR}<span>Pruébalo en tu celular<b>previa-demo.vercel.app</b>Botón «Entrar con la cuenta demo»</span></div></div>""",
+ "Cerrar con el remate y la propuesta de piloto. El QR abre la demo en el celular del jurado (botón «Entrar con la cuenta demo»). Preguntas típicas: ¿es válido reconstruir clientes? Sí, solo con variables entregadas. ¿Por qué tantos modelos? Promediar reduce error; en producción un CatBoost basta."))
 
 css = """
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#0B1F19;overflow:hidden}
@@ -250,7 +251,7 @@ p,li,span,small{font-size:19px;line-height:1.45}b{font-weight:700}em{font-style:
 /* cierre */
 .fin{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:start}.col{display:grid;gap:18px}
 .flujo{display:flex;gap:8px}.flujo span{flex:1;border:1px solid #E6EBF1;border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;font-size:15.5px}.flujo .y{background:#059669;color:#fff;border-color:#059669}
-.remate{margin-top:auto;background:#0F172A;color:#fff;border-radius:18px;padding:18px 26px;font-size:22px}.remate b{color:#6EE7B7;font-size:22px}
+.remate{margin-top:auto;background:#0F172A;color:#fff;border-radius:18px;padding:18px 26px;font-size:22px;display:flex;align-items:center;gap:28px;padding-top:10px;padding-bottom:10px}.remate p{margin:0;flex:1}.remate .qr{display:flex;align-items:center;gap:14px;flex:none}.remate .qr svg{width:80px;height:80px;border-radius:8px;display:block}.remate .qr span{font-size:14px;color:#CBD5E1;line-height:1.35;display:flex;flex-direction:column}.remate .qr span b{font-size:17px;color:#6EE7B7;margin:2px 0}.remate b{color:#6EE7B7;font-size:22px}
 .sl>h2+*{margin-top:auto}.sl>:last-child{margin-bottom:auto}.sl>h2{margin-bottom:22px}#s1>.portada{margin:0}
 .cien{display:grid;grid-template-columns:330px 1fr;gap:34px;align-items:center;margin:26px 0 0;background:#fff;border:1px solid #E6EBF1;border-radius:22px;padding:22px 30px}.cien p{font-size:21px;color:#334155}.cien p b{color:#0F172A;font-size:24px;display:block;margin-bottom:6px;line-height:1.25}
 .grilla{display:grid;grid-template-columns:repeat(20,1fr);gap:5px}.grilla i{aspect-ratio:1;border-radius:50%;background:#E2E8F0}.grilla i.on{background:#059669}

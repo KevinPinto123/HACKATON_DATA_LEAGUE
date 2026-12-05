@@ -1,2 +1,3 @@
 .vercel
 presentacion.html
+.env*.local

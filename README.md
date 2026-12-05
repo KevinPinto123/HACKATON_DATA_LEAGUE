@@ -5,10 +5,10 @@ Modelo que estima la probabilidad de que cada cliente reciba un desembolso de **
 ## Métrica y resultado
 
 - **Métrica del reto: ROC-AUC** sobre la etiqueta oculta de octubre (la calcula Kaggle).
-- **Envío elegido: `subs/sub12_nn_p40.csv` → 0.733736 en el ranking privado** (puesto 4; el primero tiene 0.7345). Público: 0.728921.
-- Mejor puntaje de todos los envíos: `subs/sub11_nn.csv` (red al 30 %), **0.733746** privado.
+- **Puntaje en el ranking privado: 0.733746 (puesto 4)**, del envío `subs/sub11_nn.csv` (árboles + red neuronal al 30 % + regla de ingreso). Público: 0.728819.
+- Nuestras 3 finales marcadas en Kaggle (el ranking toma la mejor): `sub11_nn` 0.733746 · `sub12_nn_p40` (red al 40 %) 0.733736 · `sub09_m1v4cc_regla` (sin red) 0.733152.
 - Validación propia (agosto, 3 folds por cliente): 0.7307.
-- El `subs/final_nn_p40.csv` que genera el código del modelo final es **idéntico fila por fila** a `sub12_nn_p40.csv` (diferencia máxima 0.0 en las 68,248 filas; se comprueba en `notebooks/02_comprobacion_envio_final.ipynb`). La red corre en CPU y en otra computadora puede variar en los últimos decimales (no en el orden de la lista).
+- El código genera `subs/final_nn.csv` y `subs/final_nn_p40.csv`, **idénticos fila por fila** a `sub11_nn.csv` y `sub12_nn_p40.csv` (diferencia máxima 0.0 en las 68,248 filas; se comprueba en `notebooks/02_comprobacion_envio_final.ipynb`). La red corre en CPU y en otra computadora puede variar en los últimos decimales (no en el orden de la lista).
 
 ## Estructura del repositorio
 
@@ -22,8 +22,8 @@ Modelo que estima la probabilidad de que cada cliente reciba un desembolso de **
 | `subs/` | Todos los envíos a Kaggle (`subNN_*.csv`) y los CSV que genera el código (`final_*.csv`) |
 | `work/`, `work_m1v4/` | Intermedios: solo se suben las predicciones de validación (`oof_*.parquet`); lo demás se regenera |
 | `models/` | No se incluye: los modelos se reentrenan con los scripts (opcional según las bases) |
-| `previa/` | PREVIA, el MVP: app en un solo HTML. Demo con clientes ficticios: https://previa-demo.vercel.app ([detalle](previa/README.md)) |
-| `presentacion/`, `landing/`, `docs/` | Presentación, página del producto y guía de la presentación |
+| `previa/` | PREVIA, el MVP: app en un solo HTML. Demo con clientes ficticios (funciona en celular; botón «Entrar con la cuenta demo»): https://previa-demo.vercel.app ([detalle](previa/README.md)) |
+| `presentacion/`, `landing/`, `docs/` | Presentación, página del producto (https://previa-landing-nine.vercel.app) y guía de la presentación |
 | `bases/` | Bases oficiales de la competencia |
 | `requirements.txt` | Librerías y versiones |
 | `REPRODUCIR.md`, `RESUMEN_PROYECTO.md`, `ESTADO_RETO1.md` | Detalle de cada paso, resumen del proyecto y bitácora técnica |
@@ -54,16 +54,16 @@ pip install -r requirements.txt                       # librerías y versiones f
 
 # 1. copiar los CSV a data/ (ver sección anterior)
 
-# 2. generar el modelo final -> subs/final_nn_p40.csv
+# 2. generar el modelo final -> subs/final_nn.csv (= sub11) y subs/final_nn_p40.csv (= sub12)
 python src_m1v4/reproducir_final.py
 
 # 3. comprobar que coincide con el envío de Kaggle: abrir y ejecutar
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_comprobacion_envio_final.ipynb
 ```
 
-`reproducir_final.py` corre en orden `run_all.py v4` (enlace de clientes, variables y 5 modelos de árboles), `final_catd4.py` y `final_cats.py` (3 CatBoost más) y `nn_final.py 0.4` (red neuronal con peso 40 % + regla de ingreso). Para el envío de red al 30 % (0.733746): `python src_m1v4/nn_final.py` → `subs/final_nn.csv`.
+`reproducir_final.py` corre en orden `run_all.py v4` (enlace de clientes, variables y 5 modelos de árboles), `final_catd4.py` y `final_cats.py` (3 CatBoost más) y `nn_final.py` (red neuronal + regla de ingreso) con peso 30 % (`final_nn.csv`, sub11) y 40 % (`final_nn_p40.csv`, sub12).
 
-Qué hace el modelo: 8 árboles (promedio en logit) + red neuronal 40 % + regla de ingreso (si el cliente actualizó su ingreso, `p = 0.90 + 0.09·p`). Todas las semillas están fijas. Más detalle en [REPRODUCIR.md](REPRODUCIR.md) y [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md).
+Qué hace el modelo: 8 árboles (promedio en logit) + red neuronal 30 % + regla de ingreso (si el cliente actualizó su ingreso, `p = 0.90 + 0.09·p`). Todas las semillas están fijas. Más detalle en [REPRODUCIR.md](REPRODUCIR.md) y [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md).
 
 ## Notebooks
 

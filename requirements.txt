@@ -8,8 +8,8 @@ xgboost==3.4.1
 catboost==1.2.10
 pyarrow==24.0.0
 openpyxl==3.1.5
-# Red neuronal del modelo final (solo CPU). Versión no fijada en el entorno original: la red puede variar en los últimos decimales.
-torch>=2.5
+# Red neuronal del modelo final (solo CPU). Versión con la que se verificó la reproducción en un clon limpio.
+torch==2.12.0
 # Notebooks
 matplotlib==3.11.2
 ipykernel==7.4.0

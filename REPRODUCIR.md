@@ -6,14 +6,15 @@
 - `pip install -r requirements.txt`
 - La data **no está en el repo**: copia `entrenamiento.csv`, `prueba.csv` y `plantilla_envio.csv` (Kaggle, Data League 2026 · Reto 1) en `data/`. Ver README.
 
-## Modelo final (el que quedó #4 en el ranking privado)
+## Modelo final (ranking privado: 0.733746, puesto 4)
 
 ```
-pip install -r requirements.txt torch
-python src_m1v4/reproducir_final.py   # -> subs/final_nn_p40.csv
+pip install -r requirements.txt
+python src_m1v4/reproducir_final.py   # -> subs/final_nn.csv (= sub11) y subs/final_nn_p40.csv (= sub12)
 ```
 
-8 modelos de árboles (60 %) + red neuronal (40 %) + regla de ingreso. CV propia 0.7307, público 0.728921, privado 0.733736.
+8 modelos de árboles + red neuronal + regla de ingreso. Con red al 30 % (sub11): privado 0.733746, público 0.728819 (el puntaje del ranking).
+Con red al 40 % (sub12): privado 0.733736, público 0.728921. CV propia 0.7307.
 La red usa CPU y puede variar en los últimos decimales entre computadoras. La app PREVIA se construye con los pasos de
 [previa/README.md](previa/README.md).
 
