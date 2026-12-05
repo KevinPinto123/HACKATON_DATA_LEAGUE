@@ -16,6 +16,16 @@ python previa/preparar_datos.py       # métricas de agosto, clientes reales y f
 python previa/construir.py            # arma los dos HTML
 ```
 
+## Acceso de demostración
+
+`construir.py` lee `PREVIA_USUARIO` y `PREVIA_CLAVE` (variables de entorno) y guarda solo un hash en el HTML; la clave no está en el repo.
+Sin esas variables la app se arma sin ingreso. Es una puerta en el navegador, **no seguridad real**: los datos van dentro del mismo HTML.
+
+```
+PREVIA_USUARIO=... PREVIA_CLAVE=... python previa/construir.py
+PREVIA_USUARIO=... PREVIA_CLAVE=... node previa/probar_acceso.js   # entrar, salir, clave errada, acceso directo
+```
+
 ## Probar
 
 ```
@@ -23,11 +33,16 @@ node previa/probar_motor.js           # el motor de JavaScript da lo mismo que L
 python previa/probar_app.py demo      # recorre toda la app en Chrome (también: local, o la URL pública)
 ```
 
+Si el HTML se armó con acceso, `probar_app.py` entra con las mismas `PREVIA_USUARIO` y `PREVIA_CLAVE`.
+
 ## Desplegar la demo
 
 ```
-cd previa/demo && vercel deploy --prod
+cd previa/demo && vercel deploy          # vista previa, para validar
+cd previa/demo && vercel deploy --prod   # producción
 ```
+
+No hay CI/CD: el proyecto de Vercel no está conectado a GitHub. Antes de desplegar, arma con las variables de acceso; sin ellas la demo sale sin ingreso.
 
 ## Qué es real y qué no
 

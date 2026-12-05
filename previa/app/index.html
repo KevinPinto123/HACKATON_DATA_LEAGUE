@@ -14,9 +14,11 @@
   <nav id="nav"></nav>
   <div class="pie">
     <button class="enlace" id="b-intro"></button>
+    <button class="enlace" id="b-salir" hidden></button>
     <button class="enlace" id="b-plegar" aria-expanded="true"></button>
   </div>
 </aside>
+<div id="acceso" hidden></div>
 <main id="vista" tabindex="-1"></main>
 <div id="velo" hidden></div>
 <section id="panel" role="dialog" aria-modal="true" aria-label="Ficha del cliente" hidden></section>
@@ -25,6 +27,7 @@
 <div id="aviso" role="status" aria-live="polite"></div>
 <div id="tip" hidden></div>
 <input type="file" id="archivo" accept=".csv,text/csv" hidden>
+<script>window.ACCESO_CFG={{ACCESO}};</script>
 {{SCRIPTS}}
 </body>
 </html>

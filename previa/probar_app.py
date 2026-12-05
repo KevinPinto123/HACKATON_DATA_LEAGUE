@@ -1,6 +1,6 @@
 """Prueba PREVIA de punta a punta en un navegador.  Uso:  python previa/probar_app.py [demo|local|https://...] [carpeta_capturas]
 Falla si hay un error de JavaScript, una peticion a internet o un resultado que no cuadra."""
-import csv, io, re, sys
+import csv, io, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 A = Path(__file__).resolve().parent; cual = sys.argv[1] if len(sys.argv) > 1 else "demo"
@@ -16,7 +16,12 @@ with sync_playwright() as p:
         c = b.new_context(viewport=dict(width=w, height=h), accept_downloads=True, locale="es-PE", **k); g = c.new_page()
         g.on("pageerror", lambda e: err.append("JS: " + str(e))); g.on("console", lambda m: m.type in ("error", "warning") and err.append("consola: " + m.text))
         c.route(lambda u: u.startswith("http") and not u.startswith(url), lambda r: (abiertos.append(r.request.url) if r.request.is_navigation_request() else red.append(r.request.url), r.fulfill(status=200, body="ok"))[0] and None)
-        g.goto(url); return g
+        g.goto(url); entrar(g); return g
+    def entrar(g):   # si la app se armó con acceso, entra como lo haría el jurado
+        if not g.locator("#acceso form").is_visible(): return
+        U, K = os.environ.get("PREVIA_USUARIO"), os.environ.get("PREVIA_CLAVE")
+        if not (U and K): sys.exit("La app pide ingreso: define PREVIA_USUARIO y PREVIA_CLAVE (las mismas de construir.py)")
+        g.fill("#acceso input[name=u]", U); g.fill("#acceso input[name=c]", K); g.click("#acceso button"); g.wait_for_selector("#vista", state="visible")
     def limpia(g): [q.close() for q in g.context.pages if q != g]; g.bring_to_front()
     def foto(g, n, full=True):
         if cap: cap.mkdir(exist_ok=True, parents=True); g.wait_for_timeout(350); g.screenshot(path=str(cap / f"{n}.png"), full_page=full)

@@ -37,6 +37,7 @@
     aju: '<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',
     sol: '<circle cx="12" cy="12" r="9"/><path d="M15 9.200c-.5-1.200-1.600-1.800-3-1.800-1.700 0-3 .9-3 2.300 0 3.200 6 1.600 6 4.800 0 1.400-1.300 2.300-3 2.300-1.500 0-2.700-.7-3.200-2M12 5.800v12.400"/>',
     rut: '<circle cx="6" cy="18.500" r="2"/><circle cx="18" cy="5.500" r="2"/><path d="M8 18.500h7.500a3.200 3.200 0 0 0 0-6.500h-7a3.200 3.200 0 0 1 0-6.500H16"/>',
+    sal: '<path d="M9 4.500H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>',
     esc: '<path d="M12 3.500 5 6v5.500c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6l-7-2.500Z"/><path d="m9 12 2.200 2.200L15.200 10"/>',
     mas: '<path d="M12 5v14M5 12h14"/>', doc: '<path d="M7 3.500h7l4 4V20a.800.800 0 0 1-.800.800H7a.800.800 0 0 1-.800-.800V4.300A.800.800 0 0 1 7 3.500Z"/><path d="M14 3.500V8h4M9.500 12.500h5M9.500 16h5"/>', dad: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>',
     bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', bot: '<rect x="4" y="7.5" width="16" height="12" rx="4"/><path d="M12 4v3.5M9 12.5v1M15 12.5v1M2 13v2.5M22 13v2.5"/>',
@@ -1078,7 +1079,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
   const plegar = () => { document.body.classList.toggle("plegado", !!S.ple); $("#b-plegar").setAttribute("aria-expanded", !S.ple); };
   $("#b-plegar").onclick = () => { S.ple = !S.ple; guardar(); plegar(); }; $("#b-intro").onclick = () => intro(0); $("#velo").onclick = cerrar;
   $("#archivo").onchange = e => { const f = e.target.files[0]; if (f) subir(f).finally(() => { e.target.value = ""; }); };
-  addEventListener("hashchange", () => { cerrar(); pintar(); });
+  let listo = false;   // hasta pasar el ingreso no hay datos que pintar
+  addEventListener("hashchange", () => { if (listo) { cerrar(); pintar(); } });
   addEventListener("keydown", e => {
     const p = $("#panel"), it = !$("#intro").hidden;
     if (e.key === "Escape") { if (it) finIntro(); else cerrar(); }
@@ -1088,6 +1090,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
     }
   });
   let anc = 0; new ResizeObserver(() => { const v = $("#vista"), w = v.clientWidth; if (w === anc) return; const pri = !anc; anc = w; if (!pri && v.redib) v.redib(); }).observe($("#vista"));
-  plegar(); inicial(); pintar(); if (!S.visto) intro(0);
+  const A = window.ACCESO;
+  if (A.requerido) { $("#b-salir").hidden = false; $("#b-salir").innerHTML = ic("sal") + '<span class="tx">Salir</span>'; $("#b-salir").setAttribute("aria-label", "Cerrar sesión"); $("#b-salir").onclick = A.salir; }
+  A.proteger(() => { listo = true; plegar(); inicial(); pintar(); if (!S.visto) intro(0); });
   window.APP = { get C() { return C; }, S, MO, entender, consulta, zonaDe, oferta: i => oferta(i)[0], AG };   // solo para las pruebas automáticas
 })();
