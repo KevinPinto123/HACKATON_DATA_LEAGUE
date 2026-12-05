@@ -162,7 +162,7 @@
   }
   function vOportunidades(v) {
     const des = (k, t, mx, st, mn = 0) => `<label class="c">${t} <output></output><input type="range" data-f="${k}" min="${mn}" max="${mx}" step="${st}" value="${F[k]}"></label>`;
-    v.innerHTML = `<div class="cab"><div><h1>Oportunidades</h1><p class="sua">Corte ${esc(C.corte)}${C.vivo ? ' <span class="et media">Calculado en vivo</span>' : DEMO ? ' <span class="et sim">Clientes ficticios</span>' : ""}</p></div>
+    v.innerHTML = `<div class="cab"><div><h1>Oportunidades</h1><p class="sua">Corte ${esc(C.corte)}${C.vivo ? ' <span class="et media" title="Modelo ligero de 20 variables que corre en el navegador (AUC ${window.MODELO.auc}); no es el ensamble final.">Calculado en vivo · modelo ligero</span>' : DEMO ? ' <span class="et sim">Clientes ficticios</span>' : ""}</p></div>
       ${C.vivo ? '<button class="b" id="volver">Volver al inicial</button>' : ""}<button class="b" id="subir">${ic("sub")}Actualizar mes</button><button class="b" id="exp">${ic("baj")}Exportar</button></div>
       <div class="vis-cab" id="vc"></div><div class="kpis" id="kv"></div>
       <div class="tarj"><div class="fila"><div class="busca">${ic("bus")}<input type="search" id="q" placeholder="Buscar cliente" aria-label="Buscar cliente" value="${esc(F.q)}"></div>
@@ -650,7 +650,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
       <div class="tarj"><div class="tit"><h2>Predicho vs real</h2><div class="ley"><span><i style="background:#0F172A"></i>Predicho</span><span><i style="background:#059669"></i>Real</span></div></div><div id="g2"></div></div>
       <div class="tarj"><div class="tit"><h2>Evolución del AUC</h2></div><div id="g3"></div></div>
       <div class="tarj"><div class="tit"><h2>Lo que más pesa</h2></div><div class="pesos">${im.map(([n, x]) => `<div><span>${n}</span><i style="width:${(100 * x / mx).toFixed(1)}%"></i></div>`).join("")}</div></div></div>
-      <div class="tarj resp"><h2>${ic("esc")}Uso responsable</h2><ul><li>Solo ordena a quién contactar: no aprueba ni rechaza créditos.</li><li>El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación.</li><li>Los datos no salen de este equipo.</li></ul></div>`;
+      <div class="tarj resp"><h2>${ic("esc")}Uso responsable</h2><ul><li>Solo ordena a quién contactar: no aprueba ni rechaza créditos.</li><li>El cálculo en vivo (modelo ligero) no usa género, edad, estado civil, vivienda ni educación.</li><li>Los datos se calculan en este equipo. Al enviar un aviso se abre tu Gmail, Outlook o WhatsApp con el texto listo; enviarlo lo decides tú.</li></ul></div>`;
     animar(el);
     vista.redib = () => {
       G.barras($("#g1"), { v: MT.segmentos.map(s => ({ n: s[0] * 100 + " %", y: s[1] })), base: MT.tasa, fy: x => pct(x), aria: "Éxito por segmento", tip: k => { const s = MT.segmentos[k]; return `Top ${s[0] * 100} %<br>Éxito <b>${pct(s[1], 1)}</b><br>Captura <b>${pct(s[2], 1)}</b>`; } });
@@ -904,7 +904,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;font
       return { pasos: [`Revisé ${ent(C.n)} clientes`], html: `<p>Así está la cartera de <b>${esc(C.corte)}</b>:</p>${miniK([["Clientes", ent(C.n)], ["Créditos esperados", ent(C.total)], ["Prioridad alta", ent(C.a) + " clientes"], ["Concentración", pct(sumP(alta) / C.total) + " de los créditos", 1]])}<p>La zona con más créditos esperados es <b>${z[0]}</b> (${ent(z[1])}).${c ? ` La campaña va en <b>${pct(c.g / c.n)}</b> gestionado, con <b>${ent(c.a)}</b> aceptados.` : " Aún no hay campaña activa."}</p>`,
         bot: [botCamp(alta), { t: "Ver oportunidades", ic: "obj", f: () => aOport({ pr: "alta" }) }] };
     },
-    responsable: () => ({ html: `<p>PREVIA solo ordena a quién contactar: <b>no aprueba ni rechaza créditos</b>. El cálculo en vivo no usa género, edad, estado civil, vivienda ni educación, y los datos no salen de este equipo.</p>` }),
+    responsable: () => ({ html: `<p>PREVIA solo ordena a quién contactar: <b>no aprueba ni rechaza créditos</b>. El cálculo en vivo usa un modelo ligero que no usa género, edad, estado civil, vivienda ni educación. Los datos se calculan en este equipo; solo sale lo que tú decides enviar por Gmail, Outlook o WhatsApp.</p>` }),
     modelo: () => ({ html: `<p>El modelo final combina 8 modelos de árboles y una red neuronal, más una regla para clientes con ingreso nuevo. Medido en agosto con clientes que no vio: <b>AUC ${MT.auc.toFixed(3)}</b>, y contactando al 10 % de arriba, <b>${Math.round(T10[1] * 100)} de cada 100</b> contactos terminan en crédito (al azar, ${Math.round(MT.tasa * 100)}).</p>`, bot: [{ t: "Ver Modelo en Resultados", ic: "res", f: () => { RS.tab = S.rtab = "modelo"; go("resultados"); } }] })
   };
   function rConsulta(q) {
