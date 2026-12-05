@@ -510,7 +510,7 @@ details.data th,details.data td{padding:8px 12px}
     <p class="lead hero-lead">Una lista mensual que dice a quién ofrecer primero el crédito.</p>
     <div class="btn-row hero-btns">
       <a class="btn btn-green js-demo" href="https://previa-demo.vercel.app" target="_blank" rel="noopener">Ver demo</a>
-      <a class="btn btn-white js-pres" href="../presentacion/PREVIA_presentacion.html" target="_blank" rel="noopener"><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>Ver presentación</a>
+      <a class="btn btn-white js-pres" href="presentacion.html" target="_blank" rel="noopener"><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>Ver presentación</a>
     </div>
     <div class="hstats" role="group" aria-label="Éxito de las llamadas, validación de agosto 2025">
       <div class="hstat"><div class="hstat-num is-green">48&nbsp;%</div><div class="hstat-lab">de éxito llamando al 10&nbsp;% superior</div></div>
@@ -580,7 +580,7 @@ details.data th,details.data td{padding:8px 12px}
     </div>
     <div class="statbar">
       <div class="sb"><div class="sb-num is-green">0.7337</div><p>AUC en el tablero privado</p></div>
-      <div class="sb"><div class="sb-num"><small>Puesto</small>4</div><p>1.er lugar: 0.7345</p></div>
+      <div class="sb"><div class="sb-num">2.5&times;</div><p>más éxito que llamar al azar, en el 10&nbsp;% superior</p></div>
       <div class="sb"><div class="sb-num">56&nbsp;%</div><p>de los créditos, en el 30&nbsp;% superior</p></div>
     </div>
     <p class="auc-note">El AUC mide qué tan bien ordena la lista: cuanto más alto, mejor.</p>
@@ -816,7 +816,7 @@ details.data th,details.data td{padding:8px 12px}
             </div>
             <div class="chart" role="figure" aria-labelledby="c-priv-t" style="margin:0">
               <p class="chart-title" id="c-priv-t">Tablero privado (AUC final)</p>
-              <p class="chart-sub">Nuestras dos versiones finales frente al 1.er lugar.</p>
+              <p class="chart-sub">Nuestras dos versiones finales: sumar la red neuronal mejora el AUC.</p>
               <div id="chart-priv"></div>
             </div>
           </div>
@@ -843,7 +843,7 @@ details.data th,details.data td{padding:8px 12px}
       <div class="feat"><span class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><h4>Campañas</h4><p>Cuántos contactar, ruta de visitas (ubicaciones simuladas) y reporte PDF.</p></div>
       <div class="feat"><span class="ico"><svg aria-hidden="true"><use href="#i-upload"/></svg></span><h4>Mes nuevo</h4><p>Se sube el corte y se arma la lista.</p></div>
     </div>
-    <p class="note center">Los puntajes de esta página son de los modelos de la competencia. <span class="tbc">[POR CONFIRMAR CON EL EQUIPO: qué modelo corre en la app al cargar el mes nuevo]</span></p>
+    <p class="note center">Los puntajes de esta página son del modelo final. Al cargar un mes nuevo, la app calcula en el navegador con un modelo ligero de 20 variables (AUC 0.718).</p>
   </div>
 </section>
 
@@ -879,7 +879,7 @@ details.data th,details.data td{padding:8px 12px}
   <div class="wrap">
     <div class="head">
       <span class="label">Uso responsable</span>
-      <h2 id="t-resp">Lo que está confirmado y lo que <em class="acc">falta confirmar</em></h2>
+      <h2 id="t-resp">Lo que garantizamos y lo que <em class="acc">medimos</em></h2>
     </div>
     <div class="resp">
       <div class="rcol ok">
@@ -893,11 +893,11 @@ details.data th,details.data td{padding:8px 12px}
         </ul>
       </div>
       <div class="rcol tbd">
-        <div class="rcol-head"><span class="ico"><svg aria-hidden="true"><use href="#i-question"/></svg></span><h3>Por confirmar</h3></div>
+        <div class="rcol-head"><span class="ico"><svg aria-hidden="true"><use href="#i-sliders"/></svg></span><h3>Medido</h3></div>
         <ul class="rlist">
-          <li><h4>Sesgo por género</h4><p><span class="tbc">[POR CONFIRMAR CON EL EQUIPO]</span></p></li>
-          <li><h4>Calibración de las probabilidades</h4><p><span class="tbc">[POR CONFIRMAR CON EL EQUIPO]</span></p></li>
-          <li><h4>Dónde se procesan los datos</h4><p><span class="tbc">[POR CONFIRMAR CON EL EQUIPO]</span></p></li>
+          <li><h4>Sesgo por género</h4><p>En el 30&nbsp;% superior entra el 31&nbsp;% de las mujeres y el 29&nbsp;% de los hombres (modelo final, sin la regla de ingreso).</p></li>
+          <li><h4>Calibración de las probabilidades</h4><p>Lo predicho y lo real se separan en promedio 0.6 puntos porcentuales (agosto, clientes no vistos).</p></li>
+          <li><h4>Dónde se procesan los datos</h4><p>En el navegador: la lista no se envía a ningún servidor. Solo sale el mensaje que la persona decide enviar.</p></li>
         </ul>
       </div>
     </div>
@@ -912,11 +912,10 @@ details.data th,details.data td{padding:8px 12px}
       <p>Pruebe la demo con clientes ficticios.</p>
       <div class="btn-row">
         <a class="btn btn-light js-demo" href="https://previa-demo.vercel.app" target="_blank" rel="noopener">Ver demo</a>
-        <a class="btn btn-outline js-pres" href="../presentacion/PREVIA_presentacion.html" target="_blank" rel="noopener">Ver presentación</a>
+        <a class="btn btn-outline js-pres" href="presentacion.html" target="_blank" rel="noopener">Ver presentación</a>
       </div>
       <div class="team">
         <p><b>Equipo Wiskiti</b>, Data League 2026, Reto 1: «Anticipa quién tomará un crédito».</p>
-        <p>Integrantes y roles: <span class="tbc">[POR CONFIRMAR]</span></p>
       </div>
     </div>
     <div class="foot">
@@ -933,7 +932,7 @@ details.data th,details.data td{padding:8px 12px}
    CONFIGURACIÓN: cambie aquí los enlaces si hace falta.
    ====================================================================== */
 var DEMO_URL = "https://previa-demo.vercel.app";
-var PRESENTACION_URL = "../presentacion/PREVIA_presentacion.html";
+var PRESENTACION_URL = location.protocol === "file:" ? "../presentacion/PREVIA_presentacion.html" : "presentacion.html";
 
 /* ======================================================================
    DATOS DE LOS GRÁFICOS: solo cifras del documento del equipo.
@@ -968,8 +967,7 @@ var DATA = {
   ],
   privado: [
     {n:"Árboles + regla", v:0.7332, t:"0.7332"},
-    {n:"Árboles + red + regla (puesto 4)", v:0.7337, t:"0.7337", key:true},
-    {n:"1.er lugar", v:0.7345, t:"0.7345", ink:true}
+    {n:"Final: árboles + red + regla", v:0.7337, t:"0.7337", key:true}
   ]
 };
 

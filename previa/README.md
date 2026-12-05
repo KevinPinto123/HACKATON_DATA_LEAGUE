@@ -44,6 +44,14 @@ cd previa/demo && vercel deploy --prod   # producción
 
 No hay CI/CD: el proyecto de Vercel no está conectado a GitHub. Antes de desplegar, arma con las variables de acceso; sin ellas la demo sale sin ingreso.
 
+Landing (`landing/`, proyecto `previa-landing`): copia la presentación a su lado y despliega.
+
+```
+cp presentacion/PREVIA_presentacion.html landing/presentacion.html
+cd landing && vercel deploy --prod
+```
+
+
 ## Qué es real y qué no
 
 - Lista del mes: modelo final (AUC 0.731). Al cargar un mes nuevo: modelo ligero, calculado en el navegador.
